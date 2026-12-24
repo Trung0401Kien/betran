@@ -344,16 +344,16 @@ export class SkyEffectsCanvas {
     if (this.reducedMotion) return;
     const cap = Math.min(count, 110);
     for (let i = 0; i < cap; i++) {
-      const angle = (Math.PI * 2 * i) / cap + (Math.random() - 0.5) * 0.38;
-      const speed = (80 + Math.random() * 240) * power;
+      const angle = (Math.PI * 2 * i) / cap + (Math.random() - 0.5) * 0.42;
+      const speed = (120 + Math.random() * 290) * power;
       this.sparks.push({
         x,
         y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 55 * power,
+        vy: Math.sin(angle) * speed - 45 * power,
         life: 0,
-        maxLife: 1.05 + Math.random() * 0.75,
-        size: 2.2 + Math.random() * 3.4,
+        maxLife: 1.2 + Math.random() * 0.9,
+        size: 2.5 + Math.random() * 3.8,
         color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
         twinklePhase: Math.random() * Math.PI * 2,
       });
@@ -361,32 +361,37 @@ export class SkyEffectsCanvas {
   }
 
   /**
-   * Multi-salvo fireworks display bursting across all four sides of the sky.
+   * Full-screen multi-wave fireworks display covering every corner of the viewport.
    */
   public spawnGrandFireworks(originX: number, originY: number): void {
     if (this.reducedMotion) return;
 
-    this.spawnBurst(originX, originY, 72, 1.05);
-    this.spawnShootingStar(this.width * 0.3, this.height * 0.16);
+    this.spawnBurst(originX, originY, 70, 1.05);
+    this.spawnShootingStar(this.width * 0.25, this.height * 0.16);
 
     const salvos = [
-      { delay: 110, xr: 0.16, yr: 0.24, count: 68, power: 1.1 },
-      { delay: 220, xr: 0.84, yr: 0.22, count: 68, power: 1.1 },
-      { delay: 340, xr: 0.12, yr: 0.48, count: 60, power: 0.95 },
-      { delay: 460, xr: 0.88, yr: 0.46, count: 60, power: 0.95 },
-      { delay: 580, xr: 0.32, yr: 0.17, count: 72, power: 1.15 },
-      { delay: 700, xr: 0.68, yr: 0.17, count: 72, power: 1.15 },
-      { delay: 840, xr: 0.5, yr: 0.14, count: 84, power: 1.25 },
+      { delay: 80, xr: 0.14, yr: 0.22, count: 78, power: 1.18 },
+      { delay: 160, xr: 0.86, yr: 0.22, count: 78, power: 1.18 },
+      { delay: 250, xr: 0.5, yr: 0.14, count: 86, power: 1.25 },
+      { delay: 340, xr: 0.1, yr: 0.52, count: 70, power: 1.05 },
+      { delay: 430, xr: 0.9, yr: 0.5, count: 70, power: 1.05 },
+      { delay: 540, xr: 0.28, yr: 0.34, count: 76, power: 1.12 },
+      { delay: 650, xr: 0.72, yr: 0.32, count: 76, power: 1.12 },
+      { delay: 780, xr: 0.18, yr: 0.72, count: 68, power: 1.0 },
+      { delay: 890, xr: 0.82, yr: 0.7, count: 68, power: 1.0 },
+      { delay: 1020, xr: 0.38, yr: 0.18, count: 82, power: 1.22 },
+      { delay: 1140, xr: 0.62, yr: 0.18, count: 82, power: 1.22 },
+      { delay: 1280, xr: 0.5, yr: 0.26, count: 92, power: 1.3 },
     ];
 
     salvos.forEach((s) => {
       window.setTimeout(() => {
         if (document.hidden) return;
-        const bx = this.width * (s.xr + (Math.random() - 0.5) * 0.04);
-        const by = this.height * (s.yr + (Math.random() - 0.5) * 0.04);
+        const bx = this.width * (s.xr + (Math.random() - 0.5) * 0.05);
+        const by = this.height * (s.yr + (Math.random() - 0.5) * 0.05);
         this.spawnBurst(bx, by, s.count, s.power);
-        if (s.delay === 460) {
-          this.spawnShootingStar(this.width * 0.72, this.height * 0.18);
+        if (s.delay === 430 || s.delay === 890) {
+          this.spawnShootingStar(this.width * (0.2 + Math.random() * 0.6), this.height * 0.16);
         }
       }, s.delay);
     });
@@ -441,9 +446,12 @@ export class SkyEffectsCanvas {
     // 5. Village cottages, extra snow/fairy-lit pine trees, streetlamps & snow ground
     this.drawWinterVillageAndSnowGround(ctx, timeSec);
 
-    // 6. Grounded Snow Diorama: wooden fence, cozy campfire, sled + baby reindeer, snowman & 4 couples
+    // 6. Grounded Snow Diorama: frozen pond, wooden fence, signpost, campfire + fluffy puppy, sled + reindeer, snowman & 4 couples
+    this.drawFrozenPond(ctx, timeSec);
     this.drawWoodenFence(ctx);
+    this.drawCandySignpost(ctx);
     this.drawCampfire(ctx, timeSec);
+    this.drawWinterDog(ctx, timeSec);
     this.drawSledAndBabyReindeer(ctx);
     this.drawSnowman(ctx);
     this.drawFourCouples(ctx, timeSec);
@@ -509,10 +517,18 @@ export class SkyEffectsCanvas {
 
       const progress = sp.life / sp.maxLife;
       const flicker = 0.65 + 0.35 * Math.sin(timeSec * 18 + sp.twinklePhase);
-      ctx.globalAlpha = Math.max(0, (1 - progress) * flicker);
+      const alpha = Math.max(0, (1 - progress) * flicker);
+
+      // Soft outer firework halo on bright sparks
+      ctx.globalAlpha = alpha * 0.32;
       ctx.fillStyle = sp.color;
       ctx.beginPath();
-      ctx.arc(sp.x, sp.y, sp.size * (1 - progress * 0.45), 0, Math.PI * 2);
+      ctx.arc(sp.x, sp.y, sp.size * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.size * (1 - progress * 0.4), 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1131,6 +1147,164 @@ export class SkyEffectsCanvas {
       drawSegment(w * 0.01, w * 0.15, 3);
       drawSegment(w * 0.85, w * 0.99, 3);
     }
+  }
+
+  private drawFrozenPond(ctx: CanvasRenderingContext2D, timeSec: number): void {
+    const w = this.width;
+    const h = this.height;
+    if (w < 640) return;
+
+    const px = w * 0.835;
+    const py = h * 0.895;
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    const iceGrad = ctx.createRadialGradient(-8, -2, 4, 0, 0, 44);
+    iceGrad.addColorStop(0, 'rgba(200, 234, 255, 0.88)');
+    iceGrad.addColorStop(0.7, 'rgba(155, 204, 240, 0.78)');
+    iceGrad.addColorStop(1, 'rgba(225, 242, 255, 0.4)');
+    ctx.fillStyle = iceGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 42, 11, -0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle ice sheen glint
+    const glint = this.reducedMotion ? 0.5 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(timeSec * 2.1));
+    ctx.strokeStyle = `rgba(255, 255, 255, ${glint})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-22, -2);
+    ctx.lineTo(14, -4);
+    ctx.moveTo(-10, 3);
+    ctx.lineTo(22, 1);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  private drawCandySignpost(ctx: CanvasRenderingContext2D): void {
+    const w = this.width;
+    const h = this.height;
+    if (w < 640) return;
+
+    const sx = w * 0.048;
+    const sy = h * 0.875;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    // Candy-striped wooden pole
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(0, -32);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#c82b3a';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(0, -30);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Wooden arrow plaque
+    ctx.fillStyle = '#7b4322';
+    ctx.beginPath();
+    ctx.moveTo(-12, -28);
+    ctx.lineTo(14, -28);
+    ctx.lineTo(20, -23);
+    ctx.lineTo(14, -18);
+    ctx.lineTo(-12, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow cap on arrow sign
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-11, -28);
+    ctx.lineTo(14, -28);
+    ctx.stroke();
+
+    // Gold finial ball
+    ctx.fillStyle = '#f6cf73';
+    ctx.beginPath();
+    ctx.arc(0, -34, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  private drawWinterDog(ctx: CanvasRenderingContext2D, timeSec: number): void {
+    const w = this.width;
+    const h = this.height;
+    if (w < 460) return;
+
+    const dx = w * 0.258;
+    const dy = h * 0.862;
+    const wag = this.reducedMotion ? 0 : Math.sin(timeSec * 10) * 3.5;
+
+    ctx.save();
+    ctx.translate(dx, dy);
+
+    // Snow shadow
+    ctx.fillStyle = 'rgba(118, 150, 190, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 11, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Wagging fluffy tail
+    ctx.strokeStyle = '#f7e6c4';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-6, -3);
+    ctx.quadraticCurveTo(-11, -9 + wag * 0.4, -9 + wag * 0.3, -12);
+    ctx.stroke();
+
+    // Body
+    ctx.fillStyle = '#f5dfb6';
+    ctx.beginPath();
+    ctx.ellipse(0, -3, 7, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Legs
+    ctx.strokeStyle = '#e2c593';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-4, 0);
+    ctx.lineTo(-4, 4);
+    ctx.moveTo(4, 0);
+    ctx.lineTo(4, 4);
+    ctx.stroke();
+
+    // Red collar
+    ctx.fillStyle = '#c82b3a';
+    ctx.fillRect(2, -7.5, 5, 2.2);
+
+    // Head & floppy ear
+    ctx.fillStyle = '#f7e6c4';
+    ctx.beginPath();
+    ctx.arc(5.5, -10, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#cfa872';
+    ctx.beginPath();
+    ctx.ellipse(3.5, -9.5, 1.8, 3, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nose & eye
+    ctx.fillStyle = '#2d1e16';
+    ctx.beginPath();
+    ctx.arc(8.8, -10, 1.1, 0, Math.PI * 2);
+    ctx.arc(6.6, -11.2, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   private drawCampfire(ctx: CanvasRenderingContext2D, timeSec: number): void {
