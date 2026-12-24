@@ -1,0 +1,198 @@
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/components.css';
+
+import { SITE_CONTENT } from './data/content';
+import { MusicBox } from './audio/musicBox';
+import { SkyEffectsCanvas, type CoupleAnchor } from './canvas/snowAndStars';
+import { TreeRenderer } from './canvas/treeRenderer';
+import { initCountdown } from './ui/countdown';
+import { renderTreeOrnaments } from './ui/treeOrnaments';
+import { PhotoLightbox } from './ui/lightbox';
+import { LetterModal } from './ui/letterModal';
+import { GlobeShakeController } from './ui/globePhysics';
+import { CuteTooltipManager } from './ui/tooltips';
+
+function bootstrap(): void {
+  // Populate hero text from editable content config
+  const nameEl = document.getElementById('recipient-name');
+  const subtitleEl = document.getElementById('hero-subtitle');
+  if (nameEl) nameEl.textContent = SITE_CONTENT.recipientName;
+  if (subtitleEl) subtitleEl.textContent = SITE_CONTENT.subtitle;
+
+  // 1. Countdown clock
+  const countdownPill = document.getElementById('countdown-pill')!;
+  const countdownLabel = document.getElementById('countdown-label')!;
+  const countdownValue = document.getElementById('countdown-value')!;
+  initCountdown(countdownLabel, countdownValue, countdownPill);
+
+  // 2. Emil-style instant-subsequent cute tooltips
+  const tooltipEl = document.getElementById('cute-tooltip')!;
+  const tooltips = new CuteTooltipManager(tooltipEl);
+
+  // 3. Web Audio Music Box (0KB audio bundle)
+  const musicToggleBtn = document.getElementById('music-toggle-btn') as HTMLButtonElement;
+  const musicToggleLabel = document.getElementById('music-toggle-label')!;
+  const musicNextBtn = document.getElementById('music-next-btn') as HTMLButtonElement;
+
+  const musicBox = new MusicBox((playing, tuneTitle) => {
+    musicToggleBtn.setAttribute('aria-pressed', String(playing));
+    const shortTitle =
+      tuneTitle === 'We Wish You a Merry Christmas'
+        ? 'Merry Christmas'
+        : tuneTitle;
+    musicToggleLabel.textContent = playing ? `Đang phát: ${shortTitle}` : 'Nhạc: Đã tắt';
+  });
+
+  const handleFirstGesture = () => {
+    musicBox.startOnFirstGesture();
+    window.removeEventListener('pointerdown', handleFirstGesture);
+  };
+  window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+
+  musicToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    musicBox.toggle();
+  });
+
+  musicNextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    musicBox.nextTune();
+  });
+
+  // 4. Canvas atmospheric snow/mountains/skiers/village/Santa/4-couples & inner-globe tree
+  const skyCanvas = document.getElementById('sky-canvas') as HTMLCanvasElement;
+  const treeCanvas = document.getElementById('tree-canvas') as HTMLCanvasElement;
+  const couplesLayer = document.getElementById('couples-layer')!;
+
+  const syncCouplesLayer = (anchors: CoupleAnchor[]) => {
+    couplesLayer.innerHTML = '';
+    anchors.forEach((anchor) => {
+      const stage = SITE_CONTENT.coupleStories.find((c) => c.id === anchor.id);
+      if (!stage) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'couple-hotspot';
+      btn.style.left = `${anchor.x}px`;
+      btn.style.top = `${anchor.y}px`;
+      btn.style.width = `${anchor.width}px`;
+      btn.style.height = `${anchor.height}px`;
+      btn.setAttribute('aria-label', `${stage.eraLabel}: ${stage.story}`);
+      btn.dataset.tooltip = stage.story;
+
+      const tag = document.createElement('span');
+      tag.className = 'couple-era-tag';
+      tag.textContent = stage.eraLabel;
+      btn.appendChild(tag);
+
+      btn.addEventListener('click', () => {
+        musicBox.playChime(1318.5);
+        skyEffects.spawnStardust(anchor.x, anchor.y - 20, 12);
+        tooltips.flashForElement(btn, stage.story);
+      });
+
+      couplesLayer.appendChild(btn);
+    });
+  };
+
+  const skyEffects = new SkyEffectsCanvas(skyCanvas, syncCouplesLayer);
+  syncCouplesLayer(skyEffects.getCoupleAnchors());
+
+  // Tap empty night sky to summon a wish shooting star ✨
+  window.addEventListener(
+    'pointerdown',
+    (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        target.closest(
+          'button, .globe-assembly, .lightbox-panel, .letter-sheet, .control-dock, .hero-header',
+        )
+      ) {
+        return;
+      }
+      if (e.clientY < window.innerHeight * 0.65) {
+        skyEffects.spawnShootingStar(e.clientX, e.clientY);
+        musicBox.playChime(1760);
+      }
+    },
+    { passive: true },
+  );
+
+  const treeRenderer = new TreeRenderer(treeCanvas);
+
+  // 5. Snow Globe Shake Physics (drag globe or press Shake button)
+  const globeAssembly = document.getElementById('globe-assembly')!;
+  const shakeGlobeBtn = document.getElementById('shake-globe-btn') as HTMLButtonElement;
+  const globeShake = new GlobeShakeController(globeAssembly, (intensity) => {
+    treeRenderer.shakeSnow(intensity);
+  });
+
+  shakeGlobeBtn.addEventListener('click', () => {
+    globeShake.triggerShakeButton();
+    musicBox.playChime(1567.98);
+  });
+
+  // 6. Interactive Tree Ornaments (6 photos) + Origin-Aware Lightbox
+  const ornamentsLayer = document.getElementById('ornaments-layer')!;
+  let ornamentEls: HTMLElement[] = [];
+
+  const lightbox = new PhotoLightbox(
+    SITE_CONTENT.memories,
+    (idx) => ornamentEls[idx],
+    () => musicBox.playChime(1174.66),
+  );
+
+  ornamentEls = renderTreeOrnaments(ornamentsLayer, SITE_CONTENT.memories, (idx, triggerEl) => {
+    musicBox.playChime(987.77);
+    const rect = triggerEl.getBoundingClientRect();
+    skyEffects.spawnStardust(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+    lightbox.open(idx, triggerEl);
+  });
+
+  // 7. Wax-Sealed Love Letter Modal
+  const envelopeTrigger = document.getElementById('envelope-trigger')!;
+  new LetterModal(SITE_CONTENT.letter, envelopeTrigger, () => {
+    musicBox.playCelebrationArpeggio();
+    const rect = envelopeTrigger.getBoundingClientRect();
+    skyEffects.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 42);
+  });
+
+  // 8. Star, Gift Box & Light Mode Celebration Controls
+  const lightModeBtn = document.getElementById('light-mode-btn') as HTMLButtonElement;
+  const lightModeLabel = document.getElementById('light-mode-label')!;
+  const celebrateBtn = document.getElementById('celebrate-btn') as HTMLButtonElement;
+  const starBtn = document.getElementById('tree-star-btn') as HTMLButtonElement;
+  const giftBurstBtn = document.getElementById('gift-burst-btn') as HTMLButtonElement;
+
+  const triggerCelebration = (originX?: number, originY?: number) => {
+    treeRenderer.triggerStarPulse();
+    treeRenderer.shakeSnow(0.95);
+    musicBox.playCelebrationArpeggio();
+    const starPos = treeRenderer.getStarViewportPosition();
+    skyEffects.spawnGrandFireworks(originX ?? starPos.x, originY ?? starPos.y);
+  };
+
+  lightModeBtn.addEventListener('click', () => {
+    const { label } = treeRenderer.cycleLightMode();
+    lightModeLabel.textContent = `Đèn: ${label}`;
+    musicBox.playChime(1318.5);
+  });
+
+  celebrateBtn.addEventListener('click', () => {
+    triggerCelebration();
+  });
+
+  starBtn.addEventListener('click', () => {
+    const starPos = treeRenderer.getStarViewportPosition();
+    triggerCelebration(starPos.x, starPos.y);
+  });
+
+  giftBurstBtn.addEventListener('click', () => {
+    const rect = giftBurstBtn.getBoundingClientRect();
+    triggerCelebration(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
+}
+
+bootstrap();

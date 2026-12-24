@@ -1,0 +1,46 @@
+:root {
+  /* Midnight Pine & Warm Gold Palette */
+  --bg-night-top: #040914;
+  --bg-night-mid: #081526;
+  --bg-night-bottom: #0c1f33;
+
+  --surface-glass: rgba(10, 24, 42, 0.72);
+  --surface-glass-strong: rgba(8, 19, 34, 0.88);
+  --border-gold-subtle: rgba(247, 211, 124, 0.22);
+  --border-gold-bright: rgba(255, 224, 148, 0.56);
+
+  --gold-primary: #f6cf73;
+  --gold-bright: #ffe8a8;
+  --gold-muted: #c9a763;
+  --pine-deep: #0b2c24;
+  --pine-mid: #144436;
+  --pine-light: #1e5f4a;
+  --crimson-wax: #9f1d2c;
+  --crimson-wax-light: #c83344;
+
+  --paper-cream: #fbf5e9;
+  --paper-edge: #ecdcc1;
+  --ink-primary: #2d1e16;
+  --ink-secondary: #684f40;
+
+  --text-primary: #f7f4ec;
+  --text-secondary: rgba(247, 244, 236, 0.76);
+  --text-muted: rgba(247, 244, 236, 0.52);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', 'Lora', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Emil Kowalski Design Engineering Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Radii & Shadows */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+  --shadow-gold-glow: 0 0 28px rgba(246, 207, 115, 0.25);
+  --shadow-elevated: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
