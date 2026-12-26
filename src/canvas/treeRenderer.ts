@@ -408,24 +408,53 @@ export class TreeRenderer {
     ctx.roundRect(cx - trunkW / 2, treeBaseY - 4, trunkW, 20, 3);
     ctx.fill();
 
-    // Mini red & white wrapped gifts tucked on the podium
-    const miniGifts = [
-      { dx: -0.18, dy: 0.77, gw: 18, gh: 16, box: '#c82b3a', ribbon: '#ffe8a8' },
-      { dx: -0.11, dy: 0.795, gw: 15, gh: 14, box: '#ffffff', ribbon: '#c82b3a' },
-      { dx: 0.115, dy: 0.79, gw: 16, gh: 15, box: '#ffffff', ribbon: '#c82b3a' },
-      { dx: 0.185, dy: 0.768, gw: 18, gh: 16, box: '#b31f2e', ribbon: '#ffe8a8' },
+    // Rich cluster of wrapped Christmas gift boxes tucked under the tree
+    const gifts = [
+      // Back row peeking around trunk
+      { dx: -0.215, dy: 0.755, gw: 22, gh: 19, box: '#195c46', ribbon: '#ffe8a8', bow: true },
+      { dx: -0.075, dy: 0.752, gw: 20, gh: 18, box: '#f6cf73', ribbon: '#b82534', bow: true },
+      { dx: 0.085, dy: 0.752, gw: 21, gh: 18, box: '#1e3f66', ribbon: '#ffe8a8', bow: true },
+      { dx: 0.215, dy: 0.755, gw: 22, gh: 19, box: '#b31f2e', ribbon: '#ffe8a8', bow: true },
+      // Front row along podium tier
+      { dx: -0.15, dy: 0.786, gw: 24, gh: 20, box: '#c82b3a', ribbon: '#ffe8a8', bow: true },
+      { dx: -0.035, dy: 0.794, gw: 19, gh: 16, box: '#ffffff', ribbon: '#c82b3a', bow: false },
+      { dx: 0.045, dy: 0.796, gw: 18, gh: 15, box: '#d94854', ribbon: '#fff3d1', bow: false },
+      { dx: 0.145, dy: 0.786, gw: 24, gh: 20, box: '#ffffff', ribbon: '#195c46', bow: true },
+      { dx: 0.245, dy: 0.78, gw: 17, gh: 15, box: '#e6b756', ribbon: '#9f1d2c', bow: false },
     ];
-    miniGifts.forEach((g) => {
+    gifts.forEach((g) => {
       const gx = cx + w * g.dx - g.gw / 2;
       const gy = h * g.dy - g.gh / 2;
-      ctx.fillStyle = g.box;
+
+      // Subtle drop shadow on podium
+      ctx.fillStyle = 'rgba(18, 28, 45, 0.22)';
       ctx.beginPath();
-      ctx.roundRect(gx, gy, g.gw, g.gh, 2.5);
+      ctx.roundRect(gx + 1, gy + 2, g.gw, g.gh, 3);
       ctx.fill();
 
+      // Gift body
+      ctx.fillStyle = g.box;
+      ctx.beginPath();
+      ctx.roundRect(gx, gy, g.gw, g.gh, 3);
+      ctx.fill();
+
+      // Crisp gift box lid edge
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(gx - 0.5, gy, g.gw + 1, Math.max(3, g.gh * 0.22));
+
+      // Vertical & horizontal satin ribbons
       ctx.fillStyle = g.ribbon;
       ctx.fillRect(gx + g.gw * 0.42, gy, g.gw * 0.16, g.gh);
       ctx.fillRect(gx, gy + g.gh * 0.42, g.gw, g.gh * 0.16);
+
+      if (g.bow) {
+        ctx.strokeStyle = g.ribbon;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(gx + g.gw * 0.36, gy - 2, 3.6, 2.2, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(gx + g.gw * 0.64, gy - 2, 3.6, 2.2, 0.35, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     });
   }
 

@@ -1527,10 +1527,13 @@ export class SkyEffectsCanvas {
       punchLight(w * 0.715, h * 0.855, 108 * flickerR, 0.96);
     }
 
-    // Snow Lanterns
+    // Snow Lanterns & Prominent Right Snowmen
     this.getLanternPositions().forEach((pos) => {
       punchLight(pos.x, pos.y - 8, 72, 0.88);
     });
+    if (w >= 640) {
+      punchLight(w * 0.864, h * 0.848, 56, 0.65);
+    }
 
     // Subtle couple ambient halos so all 4 couples stay discernible
     this.coupleAnchors.forEach((a) => {
@@ -1712,45 +1715,120 @@ export class SkyEffectsCanvas {
   private drawSnowman(ctx: CanvasRenderingContext2D): void {
     const w = this.width;
     const h = this.height;
-    const sx = w < 640 ? w * 0.17 : w * 0.155;
-    const sy = h * 0.855;
-    const scale = w < 640 ? 0.72 : 0.95;
+    const isNarrow = w < 640;
 
+    // 1. Classic Left Snowman
+    this.drawSnowmanUnit(
+      ctx,
+      isNarrow ? w * 0.17 : w * 0.155,
+      h * 0.855,
+      isNarrow ? 0.75 : 0.98,
+      '#c82b3a',
+      true,
+    );
+
+    // 2. Iconic Right Winter Snowman + Baby Snowman Friend
+    this.drawSnowmanUnit(
+      ctx,
+      isNarrow ? w * 0.83 : w * 0.856,
+      isNarrow ? h * 0.845 : h * 0.848,
+      isNarrow ? 0.78 : 1.08,
+      '#196b4d',
+      true,
+    );
+
+    if (!isNarrow) {
+      this.drawSnowmanUnit(ctx, w * 0.882, h * 0.86, 0.65, '#d94854', false);
+    }
+  }
+
+  private drawSnowmanUnit(
+    ctx: CanvasRenderingContext2D,
+    sx: number,
+    sy: number,
+    scale: number,
+    scarfColor: string,
+    withTopHat: boolean,
+  ): void {
     ctx.save();
     ctx.translate(sx, sy);
     ctx.scale(scale, scale);
 
-    ctx.fillStyle = 'rgba(130, 160, 195, 0.4)';
+    // Shadow on snow
+    ctx.fillStyle = 'rgba(130, 160, 195, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(0, 10, 14, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 11, 15, 4.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Twig arms
+    ctx.strokeStyle = '#5a3822';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-9, -2);
+    ctx.lineTo(-17, -8);
+    ctx.moveTo(-14, -6);
+    ctx.lineTo(-16, -10);
+    ctx.moveTo(9, -2);
+    ctx.lineTo(17, -8);
+    ctx.moveTo(14, -6);
+    ctx.lineTo(16, -10);
+    ctx.stroke();
+
+    // Snow body & head
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#c9d9ed';
+    ctx.strokeStyle = '#c5d6ec';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(0, 1, 10, 0, Math.PI * 2);
+    ctx.arc(0, 1, 10.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(0, -11, 7.2, 0, Math.PI * 2);
+    ctx.arc(0, -11.5, 7.4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#c82b3a';
-    ctx.fillRect(-6, -6, 12, 3);
-    ctx.fillRect(2, -6, 3, 8);
-
+    // Coal buttons & eyes
     ctx.fillStyle = '#1d2d44';
-    ctx.fillRect(-7, -18, 14, 2.2);
-    ctx.fillRect(-4.5, -25, 9, 7);
+    ctx.beginPath();
+    ctx.arc(0, -1.5, 1.1, 0, Math.PI * 2);
+    ctx.arc(0, 2.5, 1.1, 0, Math.PI * 2);
+    ctx.arc(-2.4, -13.2, 0.9, 0, Math.PI * 2);
+    ctx.arc(2.4, -13.2, 0.9, 0, Math.PI * 2);
+    ctx.fill();
 
+    // Cozy scarf
+    ctx.fillStyle = scarfColor;
+    ctx.beginPath();
+    ctx.roundRect(-6.5, -6.5, 13, 3.2, 1.5);
+    ctx.fill();
+    ctx.fillRect(2.2, -6, 3.2, 8.5);
+
+    if (withTopHat) {
+      ctx.fillStyle = '#1d2d44';
+      ctx.fillRect(-7.5, -18.5, 15, 2.3);
+      ctx.fillRect(-4.8, -26, 9.6, 7.5);
+      ctx.fillStyle = scarfColor;
+      ctx.fillRect(-4.8, -20.2, 9.6, 1.8);
+    } else {
+      // Cute winter knit beanie with white pompom
+      ctx.fillStyle = scarfColor;
+      ctx.beginPath();
+      ctx.arc(0, -15.5, 6.8, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, -23, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Carrot nose
     ctx.fillStyle = '#f28738';
     ctx.beginPath();
-    ctx.moveTo(0, -11);
-    ctx.lineTo(6, -10);
-    ctx.lineTo(0, -9);
+    ctx.moveTo(0, -11.4);
+    ctx.lineTo(6.5, -10.3);
+    ctx.lineTo(0, -9.2);
     ctx.closePath();
     ctx.fill();
 
