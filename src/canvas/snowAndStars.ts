@@ -1,13 +1,21 @@
 /**
- * Atmospheric 60fps Vector Canvas Sky & Snowy Landscape:
+ * Atmospheric 60fps Vector Canvas Sky & Snowy Meadow:
  * 1) Twilight sunset-amber horizon transitioning into starry midnight sky & Aurora Borealis
  * 2) Random & click-triggered Shooting Stars + Enlarged Santa & 4-Reindeer Sleigh
- * 3) Rolling snow-dusted alpine mountains & wide snowy valley floor (no bitmap images)
- * 4) Flanking manor diorama: pine trees, oversized gift boxes, vintage sleigh, striped baubles,
- *    campfires, fluffy puppy, snowmen, snow lanterns & frozen pond
+ * 3) Rolling snow-dusted alpine mountains & snowy meadow floor matching the Manor House ground plane
+ * 4) Flanking manor props: pine trees, oversized gift boxes, vintage sleigh, striped baubles,
+ *    campfires, fluffy puppy, snowmen, snow lanterns, frozen pond & the 4 Outdoor Couples
  * 5) Dynamic night lighting mask when Aurora Stargazing mode is active
  * 6) Snow squall trigger ("Gọi bão tuyết"), winter fireflies, stardust & full-screen fireworks
  */
+
+export interface CoupleAnchor {
+  id: 'childhood' | 'youth' | 'middle' | 'elder';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 interface Snowflake {
   x: number;
@@ -103,6 +111,8 @@ export class SkyEffectsCanvas {
   private stardust: DustParticle[] = [];
   private sparks: ConfettiSpark[] = [];
   private extraTrees: ExtraTreeSpec[] = [];
+  private coupleAnchors: CoupleAnchor[] = [];
+  private onLayoutUpdate?: (anchors: CoupleAnchor[]) => void;
 
   private auroraNightTarget = 0;
   private auroraNight = 0;
@@ -121,9 +131,11 @@ export class SkyEffectsCanvas {
 
   constructor(
     canvas: HTMLCanvasElement,
+    onLayoutUpdate?: (anchors: CoupleAnchor[]) => void,
     onParallaxUpdate?: (dx: number, dy: number) => void,
   ) {
     this.canvas = canvas;
+    this.onLayoutUpdate = onLayoutUpdate;
     this.onParallaxUpdate = onParallaxUpdate;
     const context = canvas.getContext('2d', { alpha: true });
     if (!context) {
@@ -144,6 +156,10 @@ export class SkyEffectsCanvas {
     this.initScene();
     this.bindEvents();
     this.start();
+  }
+
+  public getCoupleAnchors(): CoupleAnchor[] {
+    return this.coupleAnchors;
   }
 
   public toggleAuroraNight(): boolean {
@@ -312,15 +328,41 @@ export class SkyEffectsCanvas {
       size: 1.5 + Math.random() * 1.5,
     }));
 
-    // Pine trees flanking the manor house like the reference composition
     this.extraTrees = [
-      { xRatio: 0.035, yOffset: -6, height: 84, hasLights: true },
-      { xRatio: 0.1, yOffset: -16, height: 60, hasLights: false },
-      { xRatio: 0.23, yOffset: -10, height: 106, hasLights: true },
-      { xRatio: 0.77, yOffset: -8, height: 104, hasLights: true },
+      { xRatio: 0.035, yOffset: -8, height: 86, hasLights: true },
+      { xRatio: 0.1, yOffset: -16, height: 62, hasLights: false },
+      { xRatio: 0.24, yOffset: -10, height: 106, hasLights: true },
+      { xRatio: 0.76, yOffset: -8, height: 106, hasLights: true },
       { xRatio: 0.88, yOffset: -14, height: 74, hasLights: false },
-      { xRatio: 0.96, yOffset: -6, height: 92, hasLights: true },
+      { xRatio: 0.96, yOffset: -8, height: 92, hasLights: true },
     ];
+
+    this.computeCoupleAnchors();
+  }
+
+  private computeCoupleAnchors(): void {
+    const w = this.width;
+    const h = this.height;
+    const isNarrow = w < 640;
+
+    if (isNarrow) {
+      this.coupleAnchors = [
+        { id: 'childhood', x: w * 0.09, y: h * 0.74, width: 44, height: 44 },
+        { id: 'youth', x: w * 0.13, y: h * 0.84, width: 48, height: 50 },
+        { id: 'middle', x: w * 0.87, y: h * 0.84, width: 48, height: 50 },
+        { id: 'elder', x: w * 0.91, y: h * 0.74, width: 50, height: 46 },
+      ];
+    } else {
+      // Positioned cleanly outdoors on the snow wings left & right of the Manor House
+      this.coupleAnchors = [
+        { id: 'childhood', x: w * 0.085, y: h * 0.86, width: 58, height: 58 },
+        { id: 'youth', x: w * 0.215, y: h * 0.865, width: 64, height: 68 },
+        { id: 'middle', x: w * 0.785, y: h * 0.865, width: 66, height: 68 },
+        { id: 'elder', x: w * 0.905, y: h * 0.862, width: 72, height: 62 },
+      ];
+    }
+
+    this.onLayoutUpdate?.(this.coupleAnchors);
   }
 
   public spawnStardust(x: number, y: number, count = 2): void {
@@ -437,7 +479,7 @@ export class SkyEffectsCanvas {
     const fgPy = -this.parallaxY * 4;
     this.onParallaxUpdate?.(fgPx, fgPy);
 
-    // 1. Twilight Sunset-Amber Horizon Glow (dims smoothly in Aurora Night mode)
+    // 1. Twilight Sunset-Amber Horizon Glow
     this.drawTwilightHorizon(ctx);
 
     // 2. Far Sky Layer: Aurora Borealis, Moon, Stars, Shooting Stars & Santa
@@ -466,16 +508,17 @@ export class SkyEffectsCanvas {
     this.drawMountains(ctx);
     ctx.restore();
 
-    // 4. Foreground Landscape Layer: Snow Valley, Pine Trees, Gifts, Sled, Campfires, Puppy, Snowmen & Lanterns
+    // 4. Foreground Landscape Layer: Raised Snow Valley (house sits right ON it!), Props & 4 Outdoor Couples
     ctx.save();
     ctx.translate(fgPx, fgPy);
     this.drawSnowValleyAndProps(ctx, timeSec);
     this.drawFrozenPond(ctx, timeSec);
-    this.drawCampfireAt(ctx, timeSec, this.width * 0.19, this.height * 0.87, 1.0, false);
-    this.drawCampfireAt(ctx, timeSec, this.width * 0.805, this.height * 0.868, 0.92, true);
+    this.drawCampfireAt(ctx, timeSec, this.width * 0.255, this.height * 0.875, 1.0, false);
+    this.drawCampfireAt(ctx, timeSec, this.width * 0.745, this.height * 0.872, 0.92, true);
     this.drawSnowLanterns(ctx, timeSec);
     this.drawWinterDog(ctx, timeSec);
     this.drawSnowmen(ctx);
+    this.drawFourCouples(ctx, timeSec);
     if (this.auroraNight > 0.01) {
       this.drawNightLightingOverlay(ctx, timeSec);
     }
@@ -566,16 +609,14 @@ export class SkyEffectsCanvas {
     const h = this.height;
     const sunFade = 1 - this.auroraNight * 0.85;
 
-    // Warm sunset-amber horizon glow inspired by reference image
-    const horizonGlow = ctx.createLinearGradient(0, h * 0.38, 0, h * 0.85);
+    const horizonGlow = ctx.createLinearGradient(0, h * 0.34, 0, h * 0.78);
     horizonGlow.addColorStop(0, 'rgba(18, 34, 58, 0)');
     horizonGlow.addColorStop(0.55, `rgba(116, 86, 82, ${0.32 * sunFade})`);
     horizonGlow.addColorStop(0.84, `rgba(222, 146, 84, ${0.46 * sunFade})`);
     horizonGlow.addColorStop(1, `rgba(242, 178, 108, ${0.22 * sunFade})`);
     ctx.fillStyle = horizonGlow;
-    ctx.fillRect(0, h * 0.38, w, h * 0.48);
+    ctx.fillRect(0, h * 0.34, w, h * 0.45);
 
-    // Deeper midnight sky veil when Aurora Night mode is active
     if (this.auroraNight > 0.01) {
       ctx.fillStyle = `rgba(2, 6, 16, ${0.44 * this.auroraNight})`;
       ctx.fillRect(0, 0, w, h);
@@ -590,9 +631,9 @@ export class SkyEffectsCanvas {
 
     const ribbons = [
       {
-        baseY: h * 0.4,
-        amp: h * 0.042,
-        bandH: h * (0.22 + this.auroraNight * 0.06),
+        baseY: h * 0.38,
+        amp: h * 0.04,
+        bandH: h * (0.21 + this.auroraNight * 0.06),
         phase: 0.4,
         aBottom: Math.min(0.46, 0.18 * boost),
         aMid: Math.min(0.3, 0.11 * boost),
@@ -600,9 +641,9 @@ export class SkyEffectsCanvas {
         c2: [92, 204, 255],
       },
       {
-        baseY: h * 0.32,
-        amp: h * 0.048,
-        bandH: h * (0.2 + this.auroraNight * 0.06),
+        baseY: h * 0.3,
+        amp: h * 0.046,
+        bandH: h * (0.19 + this.auroraNight * 0.06),
         phase: 2.1,
         aBottom: Math.min(0.4, 0.15 * boost),
         aMid: Math.min(0.26, 0.09 * boost),
@@ -610,9 +651,9 @@ export class SkyEffectsCanvas {
         c2: [176, 128, 255],
       },
       {
-        baseY: h * 0.25,
-        amp: h * 0.036,
-        bandH: h * 0.17,
+        baseY: h * 0.23,
+        amp: h * 0.034,
+        bandH: h * 0.16,
         phase: 4.2,
         aBottom: 0.24 * this.auroraNight,
         aMid: 0.14 * this.auroraNight,
@@ -747,7 +788,7 @@ export class SkyEffectsCanvas {
 
     const sx = this.santaProgress * this.width;
     const arc = Math.sin(Math.max(0, Math.min(1, this.santaProgress)) * Math.PI);
-    const sy = this.height * 0.22 - arc * (this.height * 0.08) + Math.sin(timeSec * 3.1) * 4;
+    const sy = this.height * 0.21 - arc * (this.height * 0.075) + Math.sin(timeSec * 3.1) * 4;
     const scale = this.width < 520 ? 1.12 : 1.68;
 
     if (!this.reducedMotion && sx > -60 && sx < this.width + 60) {
@@ -889,18 +930,18 @@ export class SkyEffectsCanvas {
   private drawMountains(ctx: CanvasRenderingContext2D): void {
     const w = this.width;
     const h = this.height;
-    const baseLine = h * 0.82;
+    const baseLine = h * 0.77;
 
     const farPeaks = [
-      { x: -0.05, y: 0.75 },
-      { x: 0.1, y: 0.63 },
-      { x: 0.22, y: 0.73 },
-      { x: 0.35, y: 0.67 },
-      { x: 0.5, y: 0.75 },
-      { x: 0.66, y: 0.65 },
-      { x: 0.8, y: 0.74 },
-      { x: 0.91, y: 0.62 },
-      { x: 1.05, y: 0.75 },
+      { x: -0.05, y: 0.71 },
+      { x: 0.1, y: 0.58 },
+      { x: 0.22, y: 0.68 },
+      { x: 0.35, y: 0.62 },
+      { x: 0.5, y: 0.7 },
+      { x: 0.66, y: 0.61 },
+      { x: 0.8, y: 0.69 },
+      { x: 0.91, y: 0.57 },
+      { x: 1.05, y: 0.71 },
     ];
 
     ctx.fillStyle = '#182b44';
@@ -943,10 +984,10 @@ export class SkyEffectsCanvas {
     ctx.fillStyle = '#162c44';
     ctx.beginPath();
     ctx.moveTo(-36, baseLine);
-    ctx.lineTo(-36, h * 0.74);
-    ctx.quadraticCurveTo(w * 0.2, h * 0.76, w * 0.38, h * 0.8);
-    ctx.lineTo(w * 0.62, h * 0.8);
-    ctx.quadraticCurveTo(w * 0.82, h * 0.75, w + 36, h * 0.73);
+    ctx.lineTo(-36, h * 0.69);
+    ctx.quadraticCurveTo(w * 0.2, h * 0.72, w * 0.38, h * 0.75);
+    ctx.lineTo(w * 0.62, h * 0.75);
+    ctx.quadraticCurveTo(w * 0.82, h * 0.71, w + 36, h * 0.68);
     ctx.lineTo(w + 36, baseLine);
     ctx.closePath();
     ctx.fill();
@@ -955,14 +996,15 @@ export class SkyEffectsCanvas {
   private drawSnowValleyAndProps(ctx: CanvasRenderingContext2D, timeSec: number): void {
     const w = this.width;
     const h = this.height;
-    const horizonY = h * 0.8;
+    // Raised snow meadow plane so the Manor House & Corner Tree rest firmly ON the snow
+    const horizonY = h * 0.73;
 
     // 1. Pine trees flanking the manor house
     const treeScale = w < 560 ? 0.62 : 1;
     this.extraTrees.forEach((t, idx) => {
       if (w < 540 && t.xRatio > 0.14 && t.xRatio < 0.86) return;
       const tx = w * t.xRatio;
-      const ty = horizonY + 18 + t.yOffset;
+      const ty = horizonY + 28 + t.yOffset;
       const th = t.height * treeScale;
       const tw = th * 0.56;
 
@@ -1004,7 +1046,7 @@ export class SkyEffectsCanvas {
       }
     });
 
-    // 2. Rolling Snow Valley Ground (cool moonlit silver-blue-white drifts)
+    // 2. Rolling Snow Valley Ground
     const backSnowGrad = ctx.createLinearGradient(0, horizonY - 12, 0, h);
     backSnowGrad.addColorStop(0, '#c8d6e8');
     backSnowGrad.addColorStop(0.5, '#b6c7de');
@@ -1019,7 +1061,7 @@ export class SkyEffectsCanvas {
     ctx.closePath();
     ctx.fill();
 
-    const frontY = h * 0.855;
+    const frontY = h * 0.81;
     const frontSnowGrad = ctx.createLinearGradient(0, frontY - 12, 0, h);
     frontSnowGrad.addColorStop(0, '#edf3fc');
     frontSnowGrad.addColorStop(0.45, '#d6e3f4');
@@ -1042,16 +1084,12 @@ export class SkyEffectsCanvas {
     ctx.quadraticCurveTo(w * 0.82, frontY + 16, w + 36, frontY - 6);
     ctx.stroke();
 
-    // 3. Reference-inspired flanking props (Left: Sleigh, Oversized Green/Gold Gift & Striped Ornament; Right: Oversized Gift Box)
+    // 3. Flanking props on the snow plane
     if (w >= 640) {
-      // Left vintage sleigh
-      this.drawDecorativeSleigh(ctx, w * 0.145, h * 0.848);
-      // Left oversized green-and-gold gift box
-      this.drawOversizedGift(ctx, w * 0.255, h * 0.84, 34, 42, '#16382c', '#d4a64a');
-      // Left giant blue-white striped ornament resting in snow
-      this.drawStripedBauble(ctx, w * 0.285, h * 0.885, 16);
-      // Right oversized green-and-gold gift box behind corner tree
-      this.drawOversizedGift(ctx, w * 0.745, h * 0.835, 38, 48, '#16382c', '#d4a64a');
+      this.drawDecorativeSleigh(ctx, w * 0.145, h * 0.825);
+      this.drawOversizedGift(ctx, w * 0.255, h * 0.815, 34, 42, '#16382c', '#d4a64a');
+      this.drawStripedBauble(ctx, w * 0.292, h * 0.865, 16);
+      this.drawOversizedGift(ctx, w * 0.745, h * 0.815, 38, 48, '#16382c', '#d4a64a');
     }
   }
 
@@ -1064,7 +1102,6 @@ export class SkyEffectsCanvas {
     ctx.ellipse(0, 12, 28, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Curved steel runners
     ctx.strokeStyle = '#33465c';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -1073,7 +1110,6 @@ export class SkyEffectsCanvas {
     ctx.quadraticCurveTo(26, 10, 27, 2);
     ctx.stroke();
 
-    // Sleigh seat
     ctx.fillStyle = '#182b3f';
     ctx.strokeStyle = '#d4a64a';
     ctx.lineWidth = 1.4;
@@ -1154,7 +1190,6 @@ export class SkyEffectsCanvas {
     }
     ctx.restore();
 
-    // Gold cap
     ctx.fillStyle = '#d4a64a';
     ctx.fillRect(bx - 4, by - r - 3, 8, 4);
   }
@@ -1164,8 +1199,8 @@ export class SkyEffectsCanvas {
     const h = this.height;
     if (w < 640) return;
 
-    const px = w * 0.9;
-    const py = h * 0.9;
+    const px = w * 0.885;
+    const py = h * 0.895;
 
     ctx.save();
     ctx.translate(px, py);
@@ -1273,14 +1308,14 @@ export class SkyEffectsCanvas {
     const h = this.height;
     if (w < 640) {
       return [
-        { x: w * 0.06, y: h * 0.84 },
-        { x: w * 0.94, y: h * 0.84 },
+        { x: w * 0.06, y: h * 0.8 },
+        { x: w * 0.94, y: h * 0.8 },
       ];
     }
     return [
-      { x: w * 0.075, y: h * 0.865 },
-      { x: w * 0.845, y: h * 0.875 },
-      { x: w * 0.945, y: h * 0.865 },
+      { x: w * 0.055, y: h * 0.855 },
+      { x: w * 0.825, y: h * 0.865 },
+      { x: w * 0.948, y: h * 0.855 },
     ];
   }
 
@@ -1353,23 +1388,22 @@ export class SkyEffectsCanvas {
       maskCtx.fill();
     };
 
-    // Manor House & Corner Tree center warm pool
     punchLight(w * 0.5, h * 0.62, Math.min(w, h) * 0.46, 0.92);
 
     if (w >= 460) {
       const flickerL = this.reducedMotion ? 1 : 0.9 + 0.12 * Math.sin(timeSec * 9.5);
       const flickerR = this.reducedMotion ? 1 : 0.9 + 0.12 * Math.sin(timeSec * 9.5 + 3);
-      punchLight(w * 0.19, h * 0.87, 118 * flickerL, 0.96);
-      punchLight(w * 0.805, h * 0.868, 108 * flickerR, 0.96);
+      punchLight(w * 0.255, h * 0.875, 118 * flickerL, 0.96);
+      punchLight(w * 0.745, h * 0.872, 108 * flickerR, 0.96);
     }
 
     this.getLanternPositions().forEach((pos) => {
       punchLight(pos.x, pos.y - 8, 72, 0.88);
     });
 
-    if (w >= 640) {
-      punchLight(w * 0.89, h * 0.855, 62, 0.68);
-    }
+    this.coupleAnchors.forEach((a) => {
+      punchLight(a.x, a.y - 12, 54, 0.62);
+    });
 
     ctx.drawImage(this.lightMaskCanvas, 0, 0, w, h);
 
@@ -1383,8 +1417,8 @@ export class SkyEffectsCanvas {
         ctx.arc(lx, ly, r, 0, Math.PI * 2);
         ctx.fill();
       };
-      addWarmPool(w * 0.19, h * 0.87, 96, 0.22);
-      addWarmPool(w * 0.805, h * 0.868, 88, 0.2);
+      addWarmPool(w * 0.255, h * 0.875, 96, 0.22);
+      addWarmPool(w * 0.745, h * 0.872, 88, 0.2);
       this.getLanternPositions().forEach((pos) => addWarmPool(pos.x, pos.y - 6, 52, 0.16));
     }
   }
@@ -1424,8 +1458,8 @@ export class SkyEffectsCanvas {
     const h = this.height;
     if (w < 460) return;
 
-    const dx = w * 0.163;
-    const dy = h * 0.875;
+    const dx = w * 0.172;
+    const dy = h * 0.862;
     const wag = this.reducedMotion ? 0 : Math.sin(timeSec * 10) * 3.5;
 
     ctx.save();
@@ -1486,7 +1520,7 @@ export class SkyEffectsCanvas {
 
     this.drawSnowmanUnit(
       ctx,
-      isNarrow ? w * 0.1 : w * 0.085,
+      isNarrow ? w * 0.14 : w * 0.125,
       h * 0.858,
       isNarrow ? 0.78 : 1.0,
       '#c82b3a',
@@ -1495,15 +1529,15 @@ export class SkyEffectsCanvas {
 
     this.drawSnowmanUnit(
       ctx,
-      isNarrow ? w * 0.9 : w * 0.885,
-      h * 0.852,
+      isNarrow ? w * 0.86 : w * 0.865,
+      h * 0.848,
       isNarrow ? 0.78 : 1.08,
       '#196b4d',
       true,
     );
 
     if (!isNarrow) {
-      this.drawSnowmanUnit(ctx, w * 0.912, h * 0.865, 0.66, '#d94854', false);
+      this.drawSnowmanUnit(ctx, w * 0.955, h * 0.852, 0.68, '#d94854', false);
     }
   }
 
@@ -1588,6 +1622,157 @@ export class SkyEffectsCanvas {
     ctx.lineTo(6.5, -10.3);
     ctx.lineTo(0, -9.2);
     ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  private drawFourCouples(ctx: CanvasRenderingContext2D, timeSec: number): void {
+    const scale = this.width < 640 ? 0.72 : 1;
+
+    this.coupleAnchors.forEach((anchor, idx) => {
+      const { x, y, id } = anchor;
+
+      const glow = ctx.createRadialGradient(x, y - 12 * scale, 2, x, y - 12 * scale, 32 * scale);
+      glow.addColorStop(0, 'rgba(246, 207, 115, 0.24)');
+      glow.addColorStop(1, 'rgba(246, 207, 115, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y - 12 * scale, 32 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(110, 142, 182, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 6 * scale, 20 * scale, 4.5 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      if (id === 'childhood') {
+        this.drawPerson(ctx, -7, 0, 0.72, '#1f3b5c', '#d93848', false);
+        this.drawPerson(ctx, 7, 0, 0.7, '#2a4a6e', '#f6cf73', false);
+        ctx.strokeStyle = '#d93848';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-3, -10);
+        ctx.lineTo(3, -10);
+        ctx.stroke();
+      } else if (id === 'youth') {
+        this.drawPerson(ctx, -7, 0, 1.0, '#162c46', '#c82b3a', false);
+        this.drawPerson(ctx, 6, 0, 0.94, '#293e5c', '#f6cf73', false);
+      } else if (id === 'middle') {
+        this.drawPerson(ctx, -7, 0, 1.02, '#1b2c44', '#a63446', false);
+        this.drawPerson(ctx, 6, 0, 0.97, '#263a56', '#e6b756', false);
+        ctx.strokeStyle = '#1b2c44';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-4, -22);
+        ctx.quadraticCurveTo(1, -24, 5, -20);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#5e351e';
+        ctx.fillRect(-20, -9, 40, 3.5);
+        ctx.fillRect(-18, -16, 36, 3);
+        ctx.fillRect(-16, -6, 3, 10);
+        ctx.fillRect(13, -6, 3, 10);
+
+        this.drawSeatedElder(ctx, -6, -9, '#23354d', '#c82b3a');
+        this.drawSeatedElder(ctx, 6, -9, '#2d4059', '#f6cf73');
+      }
+
+      const bob = this.reducedMotion ? 0 : Math.sin(timeSec * 2.2 + idx * 1.3) * 2;
+      ctx.fillStyle = 'rgba(217, 56, 72, 0.85)';
+      ctx.font = '10px serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('♥', 0, (id === 'childhood' ? -29 : id === 'elder' ? -33 : -39) + bob);
+
+      ctx.restore();
+    });
+  }
+
+  private drawPerson(
+    ctx: CanvasRenderingContext2D,
+    px: number,
+    py: number,
+    hScale: number,
+    coatColor: string,
+    scarfColor: string,
+    silverHair: boolean,
+  ): void {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(hScale, hScale);
+
+    ctx.strokeStyle = '#142030';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-2.2, -10);
+    ctx.lineTo(-2.8, 3);
+    ctx.moveTo(2.2, -10);
+    ctx.lineTo(2.8, 3);
+    ctx.stroke();
+
+    ctx.fillStyle = coatColor;
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -9);
+    ctx.lineTo(-4.2, -24);
+    ctx.lineTo(4.2, -24);
+    ctx.lineTo(5.5, -9);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = scarfColor;
+    ctx.fillRect(-4, -25, 8, 3);
+
+    ctx.fillStyle = '#ffe2cc';
+    ctx.beginPath();
+    ctx.arc(0, -29, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = silverHair ? '#dce4ef' : scarfColor;
+    ctx.beginPath();
+    ctx.arc(0, -30.5, 4, Math.PI, 0);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  private drawSeatedElder(
+    ctx: CanvasRenderingContext2D,
+    px: number,
+    py: number,
+    coatColor: string,
+    scarfColor: string,
+  ): void {
+    ctx.save();
+    ctx.translate(px, py);
+
+    ctx.strokeStyle = '#182436';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-2, 0);
+    ctx.lineTo(-2, 11);
+    ctx.moveTo(2, 0);
+    ctx.lineTo(2, 11);
+    ctx.stroke();
+
+    ctx.fillStyle = coatColor;
+    ctx.beginPath();
+    ctx.roundRect(-5, -14, 10, 15, 3);
+    ctx.fill();
+
+    ctx.fillStyle = scarfColor;
+    ctx.fillRect(-3.8, -15, 7.6, 2.8);
+
+    ctx.fillStyle = '#ffe2cc';
+    ctx.beginPath();
+    ctx.arc(0, -19, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e6eef8';
+    ctx.beginPath();
+    ctx.arc(0, -20.5, 3.9, Math.PI, 0);
     ctx.fill();
 
     ctx.restore();

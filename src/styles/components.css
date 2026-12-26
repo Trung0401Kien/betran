@@ -70,23 +70,29 @@
   max-width: 470px;
 }
 
-/* 3-Story Manor House + Corner Christmas Tree Stage */
+.hero-subtitle:empty {
+  display: none;
+}
+
+/* 3-Story Manor House + Corner Christmas Tree Stage — Anchored directly ON the snow meadow */
 .manor-stage {
   position: relative;
   width: min(96vw, 430px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   flex-shrink: 0;
-  margin-block: 4px;
+  margin-top: auto;
+  margin-bottom: 18px;
   perspective: 1200px;
-  z-index: 3;
+  z-index: 4;
 }
 
 @media (min-width: 768px) {
   .manor-stage {
     width: min(86vw, 720px);
+    margin-bottom: 24px;
   }
 }
 
@@ -100,38 +106,28 @@
   will-change: transform;
 }
 
-/* Vector 3-Story European Manor House */
+/* Festive 3-Story Vector Manor House */
 .manor-house {
   position: relative;
-  width: min(84vw, 336px);
-  margin-right: 48px;
+  width: min(82vw, 325px);
+  margin-right: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  filter: drop-shadow(0 24px 40px rgba(4, 12, 26, 0.52));
-  transition: filter 420ms ease;
+  filter: drop-shadow(0 18px 26px rgba(18, 34, 60, 0.45));
 }
 
 @media (min-width: 768px) {
   .manor-house {
-    width: min(68vw, 490px);
-    margin-right: 68px;
+    width: min(64vw, 470px);
+    margin-right: 64px;
   }
-}
-
-.manor-house[data-aurora='true'] .manor-facade {
-  filter: brightness(0.76);
-}
-
-.manor-house[data-aurora='true'] .gen-room-scene {
-  background: radial-gradient(circle at 50% 62%, #ffc968 0%, #c87b30 70%, #583518 100%);
-  box-shadow: 0 0 18px rgba(255, 198, 92, 0.45);
 }
 
 .manor-roof-row {
   position: relative;
   width: 104%;
-  height: 52px;
+  height: 50px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -140,7 +136,7 @@
 
 @media (min-width: 768px) {
   .manor-roof-row {
-    height: 70px;
+    height: 68px;
   }
 }
 
@@ -153,15 +149,42 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
 }
 
-.manor-garland {
+.manor-garland-svg {
   position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: -6px;
-  height: 9px;
-  border-radius: 0 0 999px 999px;
-  border-bottom: 5px solid #195943;
-  box-shadow: 0 3px 8px rgba(246, 207, 115, 0.45);
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  width: 100%;
+  height: 20px;
+  overflow: visible;
+}
+
+.g-bulb {
+  fill: #ffe28c;
+  transition: fill 260ms ease, filter 260ms ease;
+}
+
+.g-bulb.b2 {
+  fill: #ff7e88;
+}
+
+.g-bulb.b3 {
+  fill: #8cf2ce;
+}
+
+.manor-house[data-aurora='true'] .g-bulb {
+  filter: drop-shadow(0 0 6px #ffe084);
+  animation: bulbTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+.manor-house[data-aurora='true'] .g-bulb.b2 {
+  filter: drop-shadow(0 0 6px #ff7e88);
+  animation-delay: 0.45s;
+}
+
+.manor-house[data-aurora='true'] .g-bulb.b3 {
+  filter: drop-shadow(0 0 6px #8cf2ce);
+  animation-delay: 0.9s;
 }
 
 .manor-gable {
@@ -202,25 +225,51 @@
 .manor-facade {
   width: 100%;
   background:
-    linear-gradient(90deg, rgba(110, 98, 86, 0.14) 0%, transparent 6%, transparent 32%, rgba(95, 84, 72, 0.12) 33%, transparent 35%, transparent 65%, rgba(95, 84, 72, 0.12) 67%, transparent 69%, transparent 94%, rgba(110, 98, 86, 0.14) 100%),
-    linear-gradient(180deg, #ebe4da 0%, #ded5c8 55%, #cfc5b6 100%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+    linear-gradient(
+      90deg,
+      rgba(110, 98, 86, 0.14) 0%,
+      transparent 6%,
+      transparent 32%,
+      rgba(95, 84, 72, 0.12) 33%,
+      transparent 35%,
+      transparent 65%,
+      rgba(95, 84, 72, 0.12) 67%,
+      transparent 69%,
+      transparent 94%,
+      rgba(110, 98, 86, 0.14) 100%
+    ),
+    linear-gradient(180deg, #ede6dc 0%, #ded5c8 55%, #cec4b5 100%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   border-radius: 2px 2px 8px 8px;
-  padding: 10px 8px 8px;
+  padding: 12px 8px 8px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: filter 420ms ease;
+  gap: 7px;
+  transition: background 420ms ease, filter 420ms ease;
 }
 
 @media (min-width: 768px) {
   .manor-facade {
-    padding: 14px 14px 10px;
-    gap: 8px;
+    padding: 15px 14px 10px;
+    gap: 9px;
   }
 }
 
+/* When Aurora Night ("xuống đèn") is active, facade dims while decorative house lights glow warmly */
+.manor-house[data-aurora='true'] .manor-facade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(12, 20, 34, 0.45) 0%,
+      rgba(22, 34, 52, 0.35) 50%,
+      rgba(12, 20, 34, 0.45) 100%
+    ),
+    linear-gradient(180deg, #747a87 0%, #5e6675 55%, #4a5362 100%);
+  border-color: rgba(180, 205, 235, 0.35);
+}
+
 .manor-cornice {
+  position: relative;
   width: calc(100% + 12px);
   margin-left: -6px;
   height: 5px;
@@ -229,9 +278,62 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
 }
 
+.cornice-lights {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 4px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cornice-bulb {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe084;
+  box-shadow: 0 0 5px rgba(255, 224, 132, 0.75);
+  transition: box-shadow 300ms ease, transform 300ms ease;
+}
+
+.cornice-bulb.cb-2 {
+  background: #ff8e96;
+  box-shadow: 0 0 5px rgba(255, 142, 150, 0.75);
+}
+
+.cornice-bulb.cb-3 {
+  background: #9ef7d8;
+  box-shadow: 0 0 5px rgba(158, 247, 216, 0.75);
+}
+
+.manor-house[data-aurora='true'] .cornice-bulb {
+  box-shadow: 0 0 10px 2px rgba(255, 224, 132, 0.95);
+  animation: bulbTwinkle 1.4s ease-in-out infinite alternate;
+}
+
+.manor-house[data-aurora='true'] .cornice-bulb.cb-2 {
+  box-shadow: 0 0 10px 2px rgba(255, 132, 146, 0.95);
+  animation-delay: 0.4s;
+}
+
+.manor-house[data-aurora='true'] .cornice-bulb.cb-3 {
+  box-shadow: 0 0 10px 2px rgba(132, 248, 206, 0.95);
+  animation-delay: 0.8s;
+}
+
+@keyframes bulbTwinkle {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .manor-floor {
   display: grid;
-  grid-template-columns: 1fr 0.92fr 1fr;
+  grid-template-columns: 1fr 0.95fr 1fr;
   gap: 6px;
   align-items: end;
 }
@@ -251,13 +353,120 @@
 
 .manor-bay-center {
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
+}
+
+/* Festive Arched Mullioned Windows */
+.festive-arch-win {
+  position: relative;
+  width: 30px;
+  height: 40px;
+  border-radius: 16px 16px 3px 3px;
+  border: 2px solid #c5b9a8;
+  border-bottom: 3.5px solid #ffffff;
+  background: #222d3d;
+  padding: 1.5px;
+}
+
+@media (min-width: 768px) {
+  .festive-arch-win {
+    width: 40px;
+    height: 52px;
+    border-radius: 20px 20px 4px 4px;
+  }
+}
+
+.festive-arch-wreath {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 12px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #1b5c43;
+  border: 1px solid #d4a64a;
+  z-index: 2;
+}
+
+.festive-glass {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 13px 13px 2px 2px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, #ffe69e 0%, #f0b052 68%, #9b5a27 100%);
+  transition: box-shadow 360ms ease, filter 360ms ease;
+}
+
+.manor-house[data-aurora='true'] .festive-glass {
+  box-shadow: 0 0 18px 2px rgba(255, 206, 102, 0.68);
+  filter: brightness(1.12);
+}
+
+.win-mullion-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: rgba(94, 62, 34, 0.55);
+}
+
+.win-mullion-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 1.5px;
+  background: rgba(94, 62, 34, 0.55);
+}
+
+.mini-indoor-tree {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 18px solid #164e3a;
+}
+
+.mini-indoor-candle {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 9px;
+  border-radius: 2px;
+  background: #fff5dc;
+  box-shadow: 0 -4px 6px #ff9d3b;
+}
+
+.manor-stocking {
+  font-size: 16px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.manor-snowflake-ornament {
+  font-size: 18px;
+  color: #fff2be;
+  text-shadow: 0 0 10px rgba(255, 224, 132, 0.75);
+}
+
+.manor-house[data-aurora='true'] .manor-snowflake-ornament {
+  text-shadow: 0 0 16px rgba(255, 232, 148, 1);
 }
 
 /* Decorative Numbered Shutters */
 .deco-shutter {
-  width: 22px;
-  height: 30px;
+  width: 21px;
+  height: 28px;
   border-radius: 3px;
   background: linear-gradient(180deg, #27374b 0%, #192434 100%);
   border: 1.5px solid #c9bfb0;
@@ -272,154 +481,17 @@
 
 @media (min-width: 768px) {
   .deco-shutter {
-    width: 30px;
-    height: 40px;
-    font-size: 11px;
+    width: 28px;
+    height: 38px;
+    font-size: 10.5px;
   }
-}
-
-/* 4 Large Arched Generation Windows (Inside Same House) */
-.gen-window {
-  position: relative;
-  width: 38px;
-  height: 48px;
-  border-radius: 20px 20px 4px 4px;
-  border: 2px solid #c5b9a8;
-  border-bottom: 4px solid #ffffff;
-  background: #222d3d;
-  padding: 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
-}
-
-@media (min-width: 768px) {
-  .gen-window {
-    width: 52px;
-    height: 64px;
-    border-radius: 26px 26px 5px 5px;
-  }
-}
-
-.gen-window:active {
-  transform: scale(0.96);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .gen-window:hover {
-    box-shadow: 0 0 18px rgba(255, 214, 128, 0.65);
-  }
-}
-
-.gen-arch-wreath {
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 14px;
-  height: 7px;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: #1b5c43;
-  border: 1px solid #d4a64a;
-  z-index: 2;
-}
-
-.gen-room-scene {
-  width: 100%;
-  height: 100%;
-  border-radius: 17px 17px 2px 2px;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 60%, #ffe094 0%, #f0ad52 65%, #8c4f24 100%);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  transition: background 360ms ease, box-shadow 360ms ease;
-}
-
-.gen-room-scene svg {
-  width: 100%;
-  height: 100%;
-}
-
-.couple-era-tag {
-  position: absolute;
-  left: 50%;
-  bottom: -14px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  padding: 1px 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(8, 20, 36, 0.86);
-  border: 1px solid rgba(255, 224, 148, 0.35);
-  color: var(--gold-bright);
-  font-size: 9px;
-  font-weight: 600;
-  z-index: 4;
-}
-
-.couple-story-bubble {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 9px);
-  transform: translateX(-50%) translateY(4px) scale(0.95);
-  transform-origin: bottom center;
-  white-space: nowrap;
-  padding: 4px 10px;
-  border-radius: 12px;
-  background: rgba(10, 23, 40, 0.94);
-  border: 1px solid rgba(255, 224, 148, 0.55);
-  color: var(--gold-bright);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 13.5px;
-  line-height: 1.25;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
-  pointer-events: none;
-  opacity: 0;
-  z-index: 20;
-  transition:
-    opacity 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
-}
-
-.couple-story-bubble::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 8px;
-  height: 8px;
-  background: rgba(10, 23, 40, 0.94);
-  border-right: 1px solid rgba(255, 224, 148, 0.55);
-  border-bottom: 1px solid rgba(255, 224, 148, 0.55);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.couple-hotspot[data-active='true'] {
-  z-index: 12;
-}
-
-.couple-hotspot[data-active='true'] .couple-story-bubble {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-  transition:
-    opacity 240ms var(--ease-out),
-    transform 240ms var(--ease-out);
-}
-
-.couple-hotspot[data-active='true'] .couple-era-tag {
-  border-color: var(--border-gold-bright);
-  box-shadow: 0 0 12px rgba(246, 207, 115, 0.45);
 }
 
 /* Interactive 3D Hinged Advent Surprise Windows */
 .advent-window {
   position: relative;
-  width: 26px;
-  height: 34px;
+  width: 24px;
+  height: 32px;
   border-radius: 4px;
   border: 1.5px solid #e2b85b;
   border-bottom: 3px solid #ffffff;
@@ -431,8 +503,8 @@
 
 @media (min-width: 768px) {
   .advent-window {
-    width: 34px;
-    height: 44px;
+    width: 32px;
+    height: 42px;
   }
 }
 
@@ -485,7 +557,7 @@
 }
 
 .advent-window.is-open {
-  box-shadow: 0 0 16px rgba(255, 214, 122, 0.58);
+  box-shadow: 0 0 18px rgba(255, 214, 122, 0.72);
   z-index: 15;
 }
 
@@ -528,7 +600,7 @@
 .manor-door-arch {
   position: relative;
   width: 34px;
-  height: 46px;
+  height: 44px;
   border-radius: 18px 18px 2px 2px;
   border: 2px solid #c5b9a8;
   background: #232d3c;
@@ -540,16 +612,20 @@
 
 @media (min-width: 768px) {
   .manor-door-arch {
-    width: 46px;
-    height: 60px;
-    border-radius: 23px 23px 3px 3px;
+    width: 44px;
+    height: 58px;
+    border-radius: 22px 22px 3px 3px;
   }
 }
 
 .door-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 65%, rgba(255, 214, 128, 0.85), rgba(140, 82, 36, 0.4));
+  background: radial-gradient(circle at 50% 65%, rgba(255, 214, 128, 0.9), rgba(140, 82, 36, 0.42));
+}
+
+.manor-house[data-aurora='true'] .manor-door-arch {
+  box-shadow: 0 0 20px rgba(255, 206, 102, 0.65);
 }
 
 .door-candy-cane {
@@ -564,7 +640,7 @@
   position: absolute;
   right: 0;
   bottom: -10px;
-  width: clamp(166px, 43vw, 210px);
+  width: clamp(160px, 42vw, 200px);
   aspect-ratio: 4 / 5;
   z-index: 7;
   transform-style: preserve-3d;
@@ -573,9 +649,9 @@
 
 @media (min-width: 768px) {
   .corner-tree-wrap {
-    right: -18px;
+    right: -12px;
     bottom: -14px;
-    width: clamp(230px, 31vw, 290px);
+    width: clamp(220px, 29vw, 275px);
   }
 }
 
@@ -651,7 +727,7 @@
 .ornament-card {
   position: absolute;
   pointer-events: auto;
-  width: clamp(40px, 10.5vw, 58px);
+  width: clamp(39px, 10vw, 55px);
   padding: 3px 3px 9px;
   background: #fdf9f0;
   border-radius: 5px;
@@ -739,6 +815,137 @@
   }
 }
 
+/* 4 Outdoor Couples + Sequential Stage Story Bubbles */
+.couples-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.couple-hotspot {
+  position: absolute;
+  transform: translate(-50%, -80%);
+  pointer-events: auto;
+  border-radius: 14px;
+  background: transparent;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease;
+}
+
+.couple-hotspot:active {
+  transform: translate(-50%, -80%) scale(0.95);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .couple-hotspot:hover {
+    background: rgba(255, 232, 168, 0.1);
+  }
+}
+
+.couple-era-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -15px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 20, 36, 0.82);
+  border: 1px solid rgba(255, 224, 148, 0.3);
+  color: var(--gold-bright);
+  font-size: 10px;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+.couple-story-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(4px) scale(0.95);
+  transform-origin: bottom center;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: rgba(10, 23, 40, 0.92);
+  border: 1px solid rgba(255, 224, 148, 0.48);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.couple-story-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: rgba(10, 23, 40, 0.92);
+  border-right: 1px solid rgba(255, 224, 148, 0.48);
+  border-bottom: 1px solid rgba(255, 224, 148, 0.48);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.couple-hotspot[data-active='true'] .couple-story-bubble {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.couple-hotspot[data-active='true'] .couple-era-tag {
+  border-color: var(--border-gold-bright);
+  box-shadow: 0 0 12px rgba(246, 207, 115, 0.35);
+}
+
+@media (max-width: 639px) {
+  .couple-era-tag {
+    font-size: 9px;
+    padding: 1px 5px;
+    bottom: -13px;
+  }
+  .couple-story-bubble {
+    font-size: 12.5px;
+    padding: 4px 9px;
+  }
+  .couple-hotspot[data-stage='childhood'] .couple-story-bubble {
+    left: 0;
+    transform: translateX(0) translateY(4px) scale(0.95);
+    transform-origin: bottom left;
+  }
+  .couple-hotspot[data-stage='childhood'][data-active='true'] .couple-story-bubble {
+    transform: translateX(0) translateY(0) scale(1);
+  }
+  .couple-hotspot[data-stage='childhood'] .couple-story-bubble::after {
+    left: 18px;
+  }
+  .couple-hotspot[data-stage='elder'] .couple-story-bubble {
+    left: auto;
+    right: 0;
+    transform: translateX(0) translateY(4px) scale(0.95);
+    transform-origin: bottom right;
+  }
+  .couple-hotspot[data-stage='elder'][data-active='true'] .couple-story-bubble {
+    transform: translateX(0) translateY(0) scale(1);
+  }
+  .couple-hotspot[data-stage='elder'] .couple-story-bubble::after {
+    left: auto;
+    right: 18px;
+    transform: translateX(50%) rotate(45deg);
+  }
+}
+
 /* Always-visible Cute Arrow Callouts */
 .callout-arrow {
   position: absolute;
@@ -797,16 +1004,16 @@
   }
 }
 
-/* Doorstep Gift & Wax-Sealed Envelope */
+/* Doorstep Gift & Wax-Sealed Envelope placed cleanly at front-left snow yard */
 .desk-side-gifts {
   position: relative;
-  width: min(86%, 300px);
+  width: auto;
   align-self: flex-start;
-  margin-left: 10px;
-  margin-top: 4px;
+  margin-left: 8px;
+  margin-top: 8px;
   display: flex;
   align-items: flex-end;
-  gap: 20px;
+  gap: 18px;
   z-index: 8;
   pointer-events: none;
 }
@@ -814,11 +1021,10 @@
 @media (min-width: 768px) {
   .desk-side-gifts {
     position: absolute;
-    left: 8%;
-    bottom: -18px;
-    width: auto;
+    left: -56px;
+    bottom: -14px;
     margin: 0;
-    gap: 24px;
+    gap: 20px;
   }
 }
 
@@ -1029,7 +1235,6 @@
   align-items: center;
   gap: 4px;
   z-index: 4;
-  margin-top: 8px;
 }
 
 .dock-callout {
@@ -1581,6 +1786,8 @@
   .ornament-card,
   .letter-paragraph,
   .corner-tree-wrap.is-swaying,
+  .manor-house[data-aurora='true'] .g-bulb,
+  .manor-house[data-aurora='true'] .cornice-bulb,
   .dock-btn[aria-pressed='true'] .music-bars i {
     animation: none;
   }

@@ -4,7 +4,7 @@ import './styles/components.css';
 
 import { SITE_CONTENT } from './data/content';
 import { MusicBox } from './audio/musicBox';
-import { SkyEffectsCanvas } from './canvas/snowAndStars';
+import { SkyEffectsCanvas, type CoupleAnchor } from './canvas/snowAndStars';
 import { TreeRenderer } from './canvas/treeRenderer';
 import { initCountdown } from './ui/countdown';
 import { renderTreeOrnaments } from './ui/treeOrnaments';
@@ -58,11 +58,106 @@ function bootstrap(): void {
     musicBox.nextTune();
   });
 
-  // 4. Canvas Twilight-Aurora Sky + Shooting Stars + Standalone Corner Christmas Tree
+  // 4. Canvas Twilight-Aurora Sky + 4 Outdoor Couples with Sequential Story Showcase
   const skyCanvas = document.getElementById('sky-canvas') as HTMLCanvasElement;
   const treeCanvas = document.getElementById('tree-canvas') as HTMLCanvasElement;
+  const couplesLayer = document.getElementById('couples-layer')!;
 
-  const skyEffects = new SkyEffectsCanvas(skyCanvas);
+  const stageOrder: Array<CoupleAnchor['id']> = ['childhood', 'youth', 'middle', 'elder'];
+  let activeStageIdx = 0;
+  let stageTimerId: number | null = null;
+  let coupleHotspots: HTMLElement[] = [];
+
+  const applyActiveStage = () => {
+    const activeId = stageOrder[activeStageIdx];
+    coupleHotspots.forEach((el) => {
+      el.dataset.active = el.dataset.stage === activeId ? 'true' : 'false';
+    });
+  };
+
+  const resetStageCycle = () => {
+    if (stageTimerId !== null) {
+      window.clearInterval(stageTimerId);
+    }
+    stageTimerId = window.setInterval(() => {
+      if (document.hidden) return;
+      activeStageIdx = (activeStageIdx + 1) % stageOrder.length;
+      applyActiveStage();
+    }, 3000);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      resetStageCycle();
+    }
+  });
+
+  const syncCouplesLayer = (anchors: CoupleAnchor[]) => {
+    couplesLayer.innerHTML = '';
+    coupleHotspots = [];
+
+    anchors.forEach((anchor) => {
+      const stage = SITE_CONTENT.coupleStories.find((c) => c.id === anchor.id);
+      if (!stage) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'couple-hotspot';
+      btn.dataset.stage = stage.id;
+      btn.style.left = `${anchor.x}px`;
+      btn.style.top = `${anchor.y}px`;
+      btn.style.width = `${anchor.width}px`;
+      btn.style.height = `${anchor.height}px`;
+      btn.setAttribute('aria-label', `${stage.eraLabel}: ${stage.story}`);
+
+      const bubble = document.createElement('span');
+      bubble.className = 'couple-story-bubble';
+      bubble.textContent = stage.story;
+      btn.appendChild(bubble);
+
+      const tag = document.createElement('span');
+      tag.className = 'couple-era-tag';
+      tag.textContent = stage.eraLabel;
+      btn.appendChild(tag);
+
+      const focusStage = (withEffects: boolean) => {
+        const idx = stageOrder.indexOf(stage.id);
+        if (idx !== -1) {
+          activeStageIdx = idx;
+          applyActiveStage();
+          resetStageCycle();
+        }
+        if (withEffects) {
+          musicBox.playChime(1318.5);
+          skyEffects.spawnStardust(anchor.x, anchor.y - 20, 12);
+        }
+      };
+
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          focusStage(false);
+        }
+      });
+      btn.addEventListener('click', () => focusStage(true));
+
+      couplesLayer.appendChild(btn);
+      coupleHotspots.push(btn);
+    });
+
+    applyActiveStage();
+  };
+
+  resetStageCycle();
+
+  const skyEffects = new SkyEffectsCanvas(
+    skyCanvas,
+    syncCouplesLayer,
+    (dx, dy) => {
+      couplesLayer.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+    },
+  );
+  syncCouplesLayer(skyEffects.getCoupleAnchors());
+
   const treeRenderer = new TreeRenderer(treeCanvas);
 
   // Tap empty sky to summon a shooting star ✨
@@ -86,11 +181,10 @@ function bootstrap(): void {
     { passive: true },
   );
 
-  // 5. 3-Story Advent Manor House (4 Generations inside + 5 Interactive Advent Windows)
+  // 5. Festive 3-Story Advent Manor House (5 Interactive Advent Windows)
   const manorHouseEl = document.getElementById('manor-house')!;
   const manorHouse = new ManorHouseUI(
     manorHouseEl,
-    SITE_CONTENT.coupleStories,
     SITE_CONTENT.adventSurprises,
     (x, y, freq) => {
       musicBox.playChime(freq);
