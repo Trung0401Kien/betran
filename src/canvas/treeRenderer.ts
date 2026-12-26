@@ -34,12 +34,6 @@ interface InnerFlake {
   settled: boolean;
 }
 
-const LIGHT_MODE_LABELS: Record<LightMode, string> = {
-  'warm-gold': 'Vàng ấm',
-  sparkle: 'Lấp lánh',
-  aurora: 'Cực quang',
-};
-
 const PALETTES: Record<LightMode, string[]> = {
   'warm-gold': ['#ffe8a8', '#f6cf73', '#ffb36b', '#fff5d6'],
   sparkle: ['#ffffff', '#ffe8a8', '#ff9ebb', '#9ce8ff'],
@@ -108,12 +102,9 @@ export class TreeRenderer {
     });
   }
 
-  public cycleLightMode(): { mode: LightMode; label: string } {
-    const order: LightMode[] = ['warm-gold', 'sparkle', 'aurora'];
-    const nextIdx = (order.indexOf(this.mode) + 1) % order.length;
-    this.mode = order[nextIdx];
+  public setMode(mode: LightMode): void {
+    this.mode = mode;
     this.starBoost = Math.max(this.starBoost, 0.55);
-    return { mode: this.mode, label: LIGHT_MODE_LABELS[this.mode] };
   }
 
   public triggerStarPulse(): void {

@@ -80,6 +80,12 @@
   justify-content: center;
   flex-shrink: 0;
   margin-block: 2px;
+  perspective: 1100px;
+}
+
+.globe-tilt-wrap {
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 @media (min-width: 768px) {
@@ -673,6 +679,8 @@
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 6px;
+  perspective: 520px;
+  transform-style: preserve-3d;
 }
 
 .envelope-trigger:active {
@@ -688,11 +696,13 @@
   background: linear-gradient(180deg, #f3e4c8 0%, #e2cba3 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
+  backface-visibility: visible;
   transition: transform 280ms var(--ease-out);
+  z-index: 2;
 }
 
 .envelope-trigger.is-opened .envelope-flap {
-  transform: rotateX(18deg);
+  transform: rotateX(165deg);
 }
 
 .envelope-body {
@@ -722,13 +732,14 @@
   display: grid;
   place-items: center;
   box-shadow: 0 3px 10px rgba(80, 10, 18, 0.55);
-  z-index: 2;
-  transition: transform 200ms var(--ease-out), opacity 200ms ease, filter 200ms ease;
+  z-index: 3;
+  transition: transform 200ms var(--ease-out), opacity 180ms ease, filter 180ms ease;
 }
 
 .envelope-trigger.is-opened .wax-seal {
-  opacity: 0.72;
-  transform: translate(-50%, -50%) scale(0.92);
+  opacity: 0;
+  filter: blur(2px);
+  transform: translate(-50%, -50%) scale(0.88);
 }
 
 .envelope-hint {
@@ -961,9 +972,12 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  perspective: 1000px;
 }
 
 .polaroid-frame {
+  position: relative;
+  overflow: hidden;
   width: min(82vw, 390px);
   background: var(--paper-cream);
   color: var(--ink-primary);
@@ -971,6 +985,18 @@
   border-radius: 10px;
   box-shadow: var(--shadow-elevated);
   touch-action: pan-y;
+  transform-style: preserve-3d;
+  transition: transform 180ms var(--ease-out);
+}
+
+.polaroid-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.34), transparent 62%);
+  transition: opacity 200ms ease;
 }
 
 .polaroid-image-wrap {

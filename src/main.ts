@@ -11,6 +11,7 @@ import { renderTreeOrnaments } from './ui/treeOrnaments';
 import { PhotoLightbox } from './ui/lightbox';
 import { LetterModal } from './ui/letterModal';
 import { GlobeShakeController } from './ui/globePhysics';
+import { Globe3DController } from './ui/globe3d';
 import { CuteTooltipManager } from './ui/tooltips';
 
 function bootstrap(): void {
@@ -96,7 +97,13 @@ function bootstrap(): void {
     });
   };
 
-  const skyEffects = new SkyEffectsCanvas(skyCanvas, syncCouplesLayer);
+  const skyEffects = new SkyEffectsCanvas(
+    skyCanvas,
+    syncCouplesLayer,
+    (dx, dy) => {
+      couplesLayer.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
+    },
+  );
   syncCouplesLayer(skyEffects.getCoupleAnchors());
 
   // Tap empty night sky to summon a wish shooting star ✨
@@ -122,8 +129,14 @@ function bootstrap(): void {
 
   const treeRenderer = new TreeRenderer(treeCanvas);
 
-  // 5. Snow Globe Shake Physics (drag globe or press Shake button)
+  // 5. Snow Globe 3D Tilt + Shake Physics (drag globe or press Shake button)
+  const globeTiltWrap = document.getElementById('globe-tilt-wrap')!;
   const globeAssembly = document.getElementById('globe-assembly')!;
+  const ornamentsLayerEl = document.getElementById('ornaments-layer')!;
+  const specularArcEl = document.getElementById('glass-specular-arc');
+  const specularDotEl = document.getElementById('glass-specular-dot');
+  new Globe3DController(globeTiltWrap, ornamentsLayerEl, specularArcEl, specularDotEl);
+
   const shakeGlobeBtn = document.getElementById('shake-globe-btn') as HTMLButtonElement;
   const globeShake = new GlobeShakeController(globeAssembly, (intensity) => {
     treeRenderer.shakeSnow(intensity);
@@ -159,9 +172,7 @@ function bootstrap(): void {
     skyEffects.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 42);
   });
 
-  // 8. Star, Gift Box, Light Mode & Aurora Stargazing Toggle
-  const lightModeBtn = document.getElementById('light-mode-btn') as HTMLButtonElement;
-  const lightModeLabel = document.getElementById('light-mode-label')!;
+  // 8. Star, Gift Box & Aurora Stargazing Toggle
   const celebrateBtn = document.getElementById('celebrate-btn') as HTMLButtonElement;
   const celebrateIcon = document.getElementById('celebrate-icon')!;
   const celebrateLabel = document.getElementById('celebrate-label')!;
@@ -176,14 +187,9 @@ function bootstrap(): void {
     skyEffects.spawnGrandFireworks(originX ?? starPos.x, originY ?? starPos.y);
   };
 
-  lightModeBtn.addEventListener('click', () => {
-    const { label } = treeRenderer.cycleLightMode();
-    lightModeLabel.textContent = `Đèn: ${label}`;
-    musicBox.playChime(1318.5);
-  });
-
   celebrateBtn.addEventListener('click', () => {
     const isAuroraNight = skyEffects.toggleAuroraNight();
+    treeRenderer.setMode(isAuroraNight ? 'aurora' : 'warm-gold');
     celebrateBtn.setAttribute('aria-pressed', String(isAuroraNight));
     celebrateIcon.textContent = isAuroraNight ? '✨' : '🌌';
     celebrateLabel.textContent = isAuroraNight ? 'Thắp sáng Noel' : 'Ngắm cực quang';

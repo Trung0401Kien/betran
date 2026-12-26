@@ -151,12 +151,12 @@ export class LetterModal {
     }
 
     this.scrim.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 320,
+      duration: 340,
       easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
       fill: 'forwards',
     });
 
-    // WAAPI clip-path + translateY reveal (smooth off-main-thread composition)
+    // Brief 90ms delay lets the 3D envelope flap flip open visibly first
     this.activeAnim = this.sheet.animate(
       [
         {
@@ -172,10 +172,15 @@ export class LetterModal {
       ],
       {
         duration: 420,
+        delay: 90,
         easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
-        fill: 'forwards',
+        fill: 'both',
       },
     );
+    this.activeAnim.onfinish = () => {
+      this.activeAnim?.cancel();
+      this.activeAnim = null;
+    };
 
     this.closeBtn.focus({ preventScroll: true });
   }
@@ -187,6 +192,7 @@ export class LetterModal {
 
     const finalize = () => {
       if (this.isOpen) return;
+      this.triggerEl.classList.remove('is-opened');
       this.backdrop.classList.remove('is-open');
       this.backdrop.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';

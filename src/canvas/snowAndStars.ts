@@ -133,14 +133,21 @@ export class SkyEffectsCanvas {
 
   private windTarget = 0;
   private windCurrent = 0;
+  private parallaxTargetX = 0;
+  private parallaxTargetY = 0;
+  private parallaxX = 0;
+  private parallaxY = 0;
+  private onParallaxUpdate?: (dx: number, dy: number) => void;
   private lastTrailTime = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
     onLayoutUpdate?: (anchors: CoupleAnchor[]) => void,
+    onParallaxUpdate?: (dx: number, dy: number) => void,
   ) {
     this.canvas = canvas;
     this.onLayoutUpdate = onLayoutUpdate;
+    this.onParallaxUpdate = onParallaxUpdate;
     const context = canvas.getContext('2d', { alpha: true });
     if (!context) {
       throw new Error('Could not initialize 2D sky canvas');
@@ -211,13 +218,25 @@ export class SkyEffectsCanvas {
       (e: PointerEvent) => {
         if (this.reducedMotion) return;
         const normX = (e.clientX / Math.max(1, this.width)) * 2 - 1;
+        const normY = (e.clientY / Math.max(1, this.height)) * 2 - 1;
         this.windTarget = normX * 42;
+        this.parallaxTargetX = normX;
+        this.parallaxTargetY = normY;
 
         const now = performance.now();
         if (now - this.lastTrailTime > 22) {
           this.lastTrailTime = now;
           this.spawnStardust(e.clientX, e.clientY, e.pointerType === 'touch' ? 2 : 1);
         }
+      },
+      { passive: true },
+    );
+
+    document.addEventListener(
+      'pointerleave',
+      () => {
+        this.parallaxTargetX = 0;
+        this.parallaxTargetY = 0;
       },
       { passive: true },
     );
@@ -462,12 +481,21 @@ export class SkyEffectsCanvas {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Smooth ~0.6s transition for Aurora Night mode
+    // Smooth ~0.6s transition for Aurora Night mode + spring 3D parallax depth
     if (this.reducedMotion) {
       this.auroraNight = this.auroraNightTarget;
+      this.parallaxX = 0;
+      this.parallaxY = 0;
     } else {
       this.auroraNight += (this.auroraNightTarget - this.auroraNight) * Math.min(1, dt * 4.5);
+      const pLerp = Math.min(1, dt * 5.2);
+      this.parallaxX += (this.parallaxTargetX - this.parallaxX) * pLerp;
+      this.parallaxY += (this.parallaxTargetY - this.parallaxY) * pLerp;
     }
+
+    const fgPx = -this.parallaxX * 18;
+    const fgPy = -this.parallaxY * 5;
+    this.onParallaxUpdate?.(fgPx, fgPy);
 
     // 1. Deeper midnight sky tint when Aurora Night mode is active (keeps sky stars & aurora crisp)
     if (this.auroraNight > 0.01) {
@@ -475,10 +503,10 @@ export class SkyEffectsCanvas {
       ctx.fillRect(0, 0, this.width, this.height);
     }
 
-    // 2. Aurora Borealis ribbons (doubles vibrancy in Aurora Night mode)
+    // 2. Far Sky Layer: Aurora Borealis, Moon & Stars
+    ctx.save();
+    ctx.translate(-this.parallaxX * 5, -this.parallaxY * 2.5);
     this.drawAurora(ctx, timeSec);
-
-    // 3. Brighter Moon + twinkling stars + shooting stars
     this.drawMoon(ctx);
     for (let i = 0; i < this.bgStars.length; i++) {
       const s = this.bgStars[i];
@@ -492,17 +520,19 @@ export class SkyEffectsCanvas {
       ctx.fill();
     }
     this.renderShootingStars(ctx, dt);
-
-    // 4. Enlarged Santa & 4 Reindeer Sleigh high above mountains
     this.drawSantaSleigh(ctx, timeSec, dt);
+    ctx.restore();
 
-    // 5. Layered Snow Mountains
+    // 3. Mid-Far Depth Layer: Layered Snow Mountains
+    ctx.save();
+    ctx.translate(-this.parallaxX * 11, -this.parallaxY * 3.8);
     this.drawMountains(ctx);
+    ctx.restore();
 
-    // 6. Village cottages, extra snow/fairy-lit pine trees, streetlamps & snow ground
+    // 4. Foreground Landscape Layer: Village, Snow Ground, Diorama & 4 Couples
+    ctx.save();
+    ctx.translate(fgPx, fgPy);
     this.drawWinterVillageAndSnowGround(ctx, timeSec);
-
-    // 7. Grounded Snow Diorama: pond, fence, signpost, left campfire + dog, right brazier, lanterns, sled + reindeer, snowman & 4 couples
     this.drawFrozenPond(ctx, timeSec);
     this.drawWoodenFence(ctx);
     this.drawCandySignpost(ctx);
@@ -513,14 +543,11 @@ export class SkyEffectsCanvas {
     this.drawSledAndBabyReindeer(ctx);
     this.drawSnowman(ctx);
     this.drawFourCouples(ctx, timeSec);
-
-    // 8. Dynamic Night Lighting Overlay with proportional fire/lantern/moon/globe cutouts!
     if (this.auroraNight > 0.01) {
       this.drawNightLightingOverlay(ctx, timeSec);
     }
-
-    // 9. Winter Fireflies floating gently over snow (glows strongly in Aurora Night mode)
     this.renderSnowFireflies(ctx, timeSec);
+    ctx.restore();
 
     // 10. Smooth spring-interpolated wind + 3-layer snow
     this.windCurrent += (this.windTarget - this.windCurrent) * Math.min(1, dt * 3.5);
@@ -1161,18 +1188,18 @@ export class SkyEffectsCanvas {
       ctx.fill();
     });
 
-    // Rolling White Snow Ground
+    // Rolling White Snow Ground (extended -30..w+30 for 3D parallax edge bleed)
     const backSnowGrad = ctx.createLinearGradient(0, horizonY - 12, 0, h);
     backSnowGrad.addColorStop(0, '#dbe8f8');
     backSnowGrad.addColorStop(0.45, '#c8d9ee');
     backSnowGrad.addColorStop(1, '#adc4df');
     ctx.fillStyle = backSnowGrad;
     ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, horizonY + 8);
+    ctx.moveTo(-36, h + 24);
+    ctx.lineTo(-36, horizonY + 8);
     ctx.quadraticCurveTo(w * 0.25, horizonY - 10, w * 0.52, horizonY + 6);
-    ctx.quadraticCurveTo(w * 0.78, horizonY + 20, w, horizonY - 4);
-    ctx.lineTo(w, h);
+    ctx.quadraticCurveTo(w * 0.78, horizonY + 20, w + 36, horizonY - 4);
+    ctx.lineTo(w + 36, h + 24);
     ctx.closePath();
     ctx.fill();
 
@@ -1183,20 +1210,20 @@ export class SkyEffectsCanvas {
     frontSnowGrad.addColorStop(1, '#d3e2f3');
     ctx.fillStyle = frontSnowGrad;
     ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, frontY + 12);
+    ctx.moveTo(-36, h + 24);
+    ctx.lineTo(-36, frontY + 12);
     ctx.quadraticCurveTo(w * 0.3, frontY - 12, w * 0.55, frontY + 4);
-    ctx.quadraticCurveTo(w * 0.82, frontY + 18, w, frontY - 6);
-    ctx.lineTo(w, h);
+    ctx.quadraticCurveTo(w * 0.82, frontY + 18, w + 36, frontY - 6);
+    ctx.lineTo(w + 36, h + 24);
     ctx.closePath();
     ctx.fill();
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, frontY + 12);
+    ctx.moveTo(-36, frontY + 12);
     ctx.quadraticCurveTo(w * 0.3, frontY - 12, w * 0.55, frontY + 4);
-    ctx.quadraticCurveTo(w * 0.82, frontY + 18, w, frontY - 6);
+    ctx.quadraticCurveTo(w * 0.82, frontY + 18, w + 36, frontY - 6);
     ctx.stroke();
   }
 

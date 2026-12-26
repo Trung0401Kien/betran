@@ -12,6 +12,7 @@ export class PhotoLightbox {
   private scrim: HTMLElement;
   private panel: HTMLElement;
   private frame: HTMLElement;
+  private sheen: HTMLElement | null;
   private img: HTMLImageElement;
   private captionEl: HTMLElement;
   private indexEl: HTMLElement;
@@ -51,6 +52,7 @@ export class PhotoLightbox {
     this.scrim = document.getElementById('lightbox-scrim')!;
     this.panel = document.getElementById('lightbox-panel')!;
     this.frame = document.getElementById('polaroid-frame')!;
+    this.sheen = document.getElementById('polaroid-sheen');
     this.img = document.getElementById('lightbox-img') as HTMLImageElement;
     this.captionEl = document.getElementById('lightbox-caption')!;
     this.indexEl = document.getElementById('lightbox-index')!;
@@ -97,12 +99,21 @@ export class PhotoLightbox {
       }
     });
 
-    // Horizontal swipe on Polaroid frame
+    // Horizontal swipe + subtle 3D Polaroid tilt on hover
     this.frame.addEventListener('pointerdown', this.onPointerDown);
     this.frame.addEventListener('pointermove', this.onPointerMove);
     this.frame.addEventListener('pointerup', this.onPointerUp);
     this.frame.addEventListener('pointercancel', this.onPointerUp);
+    this.frame.addEventListener('pointerleave', this.onFrameLeave);
   }
+
+  private onFrameLeave = (): void => {
+    if (this.pointerId !== null) return;
+    this.frame.style.transform = '';
+    if (this.sheen) {
+      this.sheen.style.opacity = '0';
+    }
+  };
 
   private onPointerDown = (e: PointerEvent): void => {
     if (!this.isOpen || this.pointerId !== null) return;
@@ -116,18 +127,36 @@ export class PhotoLightbox {
   };
 
   private onPointerMove = (e: PointerEvent): void => {
-    if (e.pointerId !== this.pointerId) return;
-    const dx = e.clientX - this.startX;
-    const dy = e.clientY - this.startY;
+    if (e.pointerId === this.pointerId) {
+      const dx = e.clientX - this.startX;
+      const dy = e.clientY - this.startY;
 
-    if (!this.isHorizontalSwipe && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-      this.isHorizontalSwipe = true;
+      if (!this.isHorizontalSwipe && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        this.isHorizontalSwipe = true;
+      }
+
+      if (this.isHorizontalSwipe) {
+        this.dragOffsetX = dx;
+        const rot = dx * 0.03;
+        this.frame.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+      }
+      return;
     }
 
-    if (this.isHorizontalSwipe) {
-      this.dragOffsetX = dx;
-      const rot = dx * 0.03;
-      this.frame.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+    // Subtle 3D tilt when hovering over the Polaroid card on desktop
+    if (!this.isOpen || this.reducedMotion || e.pointerType !== 'mouse') return;
+    const rect = this.frame.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    const rx = (-ny * 6.5).toFixed(2);
+    const ry = (nx * 7.5).toFixed(2);
+    this.frame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    if (this.sheen) {
+      const px = (((e.clientX - rect.left) / rect.width) * 100).toFixed(1);
+      const py = (((e.clientY - rect.top) / rect.height) * 100).toFixed(1);
+      this.sheen.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(255, 255, 255, 0.34), transparent 60%)`;
+      this.sheen.style.opacity = '1';
     }
   };
 
@@ -214,6 +243,10 @@ export class PhotoLightbox {
         fill: 'forwards',
       },
     );
+    this.activeAnim.onfinish = () => {
+      this.activeAnim?.cancel();
+      this.activeAnim = null;
+    };
 
     this.panel.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: 220,
