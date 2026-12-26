@@ -1,7 +1,7 @@
 /* Header & Countdown */
 .hero-header {
   width: 100%;
-  max-width: 600px;
+  max-width: 620px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -70,77 +70,535 @@
   max-width: 470px;
 }
 
-/* Snow Globe Centerpiece Stage */
-.globe-stage {
+/* 3-Story Manor House + Corner Christmas Tree Stage */
+.manor-stage {
   position: relative;
-  width: min(96vw, 450px);
+  width: min(96vw, 430px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  margin-block: 2px;
-  perspective: 1100px;
+  margin-block: 4px;
+  perspective: 1200px;
+  z-index: 3;
 }
 
-.globe-tilt-wrap {
+@media (min-width: 768px) {
+  .manor-stage {
+    width: min(86vw, 720px);
+  }
+}
+
+.manor-tilt-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Vector 3-Story European Manor House */
+.manor-house {
+  position: relative;
+  width: min(84vw, 336px);
+  margin-right: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 24px 40px rgba(4, 12, 26, 0.52));
+  transition: filter 420ms ease;
+}
+
+@media (min-width: 768px) {
+  .manor-house {
+    width: min(68vw, 490px);
+    margin-right: 68px;
+  }
+}
+
+.manor-house[data-aurora='true'] .manor-facade {
+  filter: brightness(0.76);
+}
+
+.manor-house[data-aurora='true'] .gen-room-scene {
+  background: radial-gradient(circle at 50% 62%, #ffc968 0%, #c87b30 70%, #583518 100%);
+  box-shadow: 0 0 18px rgba(255, 198, 92, 0.45);
+}
+
+.manor-roof-row {
+  position: relative;
+  width: 104%;
+  height: 52px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+}
+
+@media (min-width: 768px) {
+  .manor-roof-row {
+    height: 70px;
+  }
+}
+
+.manor-eave {
+  flex: 1;
+  height: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #dce6f4 55%, #b5b0a6 100%);
+  border-radius: 6px 6px 2px 2px;
+  position: relative;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.manor-garland {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -6px;
+  height: 9px;
+  border-radius: 0 0 999px 999px;
+  border-bottom: 5px solid #195943;
+  box-shadow: 0 3px 8px rgba(246, 207, 115, 0.45);
+}
+
+.manor-gable {
+  position: relative;
+  width: 36%;
+  height: 100%;
+  background: linear-gradient(180deg, #f3ede4 0%, #dcd4c7 100%);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  border-top: 4px solid #ffffff;
+}
+
+.manor-gable::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 16%, transparent 22%);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  pointer-events: none;
+}
+
+.manor-wreath {
+  width: 30px;
+  height: 30px;
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .manor-wreath {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.manor-facade {
+  width: 100%;
+  background:
+    linear-gradient(90deg, rgba(110, 98, 86, 0.14) 0%, transparent 6%, transparent 32%, rgba(95, 84, 72, 0.12) 33%, transparent 35%, transparent 65%, rgba(95, 84, 72, 0.12) 67%, transparent 69%, transparent 94%, rgba(110, 98, 86, 0.14) 100%),
+    linear-gradient(180deg, #ebe4da 0%, #ded5c8 55%, #cfc5b6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 2px 2px 8px 8px;
+  padding: 10px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: filter 420ms ease;
+}
+
+@media (min-width: 768px) {
+  .manor-facade {
+    padding: 14px 14px 10px;
+    gap: 8px;
+  }
+}
+
+.manor-cornice {
+  width: calc(100% + 12px);
+  margin-left: -6px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f7f4ee 0%, #c8beb0 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+}
+
+.manor-floor {
+  display: grid;
+  grid-template-columns: 1fr 0.92fr 1fr;
+  gap: 6px;
+  align-items: end;
+}
+
+@media (min-width: 768px) {
+  .manor-floor {
+    gap: 10px;
+  }
+}
+
+.manor-bay {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+
+.manor-bay-center {
+  justify-content: center;
+  gap: 6px;
+}
+
+/* Decorative Numbered Shutters */
+.deco-shutter {
+  width: 22px;
+  height: 30px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #27374b 0%, #192434 100%);
+  border: 1.5px solid #c9bfb0;
+  border-bottom: 3px solid #f4f8ff;
+  color: rgba(244, 232, 200, 0.85);
+  font-size: 9px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 768px) {
+  .deco-shutter {
+    width: 30px;
+    height: 40px;
+    font-size: 11px;
+  }
+}
+
+/* 4 Large Arched Generation Windows (Inside Same House) */
+.gen-window {
+  position: relative;
+  width: 38px;
+  height: 48px;
+  border-radius: 20px 20px 4px 4px;
+  border: 2px solid #c5b9a8;
+  border-bottom: 4px solid #ffffff;
+  background: #222d3d;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
+}
+
+@media (min-width: 768px) {
+  .gen-window {
+    width: 52px;
+    height: 64px;
+    border-radius: 26px 26px 5px 5px;
+  }
+}
+
+.gen-window:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gen-window:hover {
+    box-shadow: 0 0 18px rgba(255, 214, 128, 0.65);
+  }
+}
+
+.gen-arch-wreath {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 14px;
+  height: 7px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #1b5c43;
+  border: 1px solid #d4a64a;
+  z-index: 2;
+}
+
+.gen-room-scene {
+  width: 100%;
+  height: 100%;
+  border-radius: 17px 17px 2px 2px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, #ffe094 0%, #f0ad52 65%, #8c4f24 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: background 360ms ease, box-shadow 360ms ease;
+}
+
+.gen-room-scene svg {
+  width: 100%;
+  height: 100%;
+}
+
+.couple-era-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 20, 36, 0.86);
+  border: 1px solid rgba(255, 224, 148, 0.35);
+  color: var(--gold-bright);
+  font-size: 9px;
+  font-weight: 600;
+  z-index: 4;
+}
+
+.couple-story-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%) translateY(4px) scale(0.95);
+  transform-origin: bottom center;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(10, 23, 40, 0.94);
+  border: 1px solid rgba(255, 224, 148, 0.55);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.25;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 20;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.couple-story-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: rgba(10, 23, 40, 0.94);
+  border-right: 1px solid rgba(255, 224, 148, 0.55);
+  border-bottom: 1px solid rgba(255, 224, 148, 0.55);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.couple-hotspot[data-active='true'] {
+  z-index: 12;
+}
+
+.couple-hotspot[data-active='true'] .couple-story-bubble {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.couple-hotspot[data-active='true'] .couple-era-tag {
+  border-color: var(--border-gold-bright);
+  box-shadow: 0 0 12px rgba(246, 207, 115, 0.45);
+}
+
+/* Interactive 3D Hinged Advent Surprise Windows */
+.advent-window {
+  position: relative;
+  width: 26px;
+  height: 34px;
+  border-radius: 4px;
+  border: 1.5px solid #e2b85b;
+  border-bottom: 3px solid #ffffff;
+  background: #1a2434;
+  perspective: 360px;
+  transform-style: preserve-3d;
+  transition: transform 150ms var(--ease-out), box-shadow 180ms ease;
+}
+
+@media (min-width: 768px) {
+  .advent-window {
+    width: 34px;
+    height: 44px;
+  }
+}
+
+.advent-window:active {
+  transform: scale(0.95);
+}
+
+.advent-interior {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: radial-gradient(circle, #ffe49c 0%, #ea9f46 80%);
+  display: grid;
+  place-items: center;
+  opacity: 0.25;
+  transition: opacity 220ms ease;
+}
+
+.advent-icon {
+  font-size: 13px;
+}
+
+@media (min-width: 768px) {
+  .advent-icon {
+    font-size: 16px;
+  }
+}
+
+.advent-shutter {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(145deg, #273b54 0%, #1a2738 100%);
+  color: var(--gold-bright);
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform 280ms var(--ease-out);
+}
+
+.advent-window.is-open .advent-shutter {
+  transform: rotateY(-108deg);
+}
+
+.advent-window.is-open .advent-interior {
+  opacity: 1;
+}
+
+.advent-window.is-open {
+  box-shadow: 0 0 16px rgba(255, 214, 122, 0.58);
+  z-index: 15;
+}
+
+.advent-pop-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px) scale(0.95);
+  transform-origin: bottom center;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(12, 26, 46, 0.95);
+  border: 1px solid rgba(255, 224, 148, 0.55);
+  color: #fff5d6;
+  font-size: 11.5px;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 25;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.advent-window.is-open .advent-pop-note {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@media (max-width: 639px) {
+  .advent-pop-note {
+    font-size: 10.5px;
+    max-width: 190px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Center Entrance Arch + Candy Cane */
+.manor-door-arch {
+  position: relative;
+  width: 34px;
+  height: 46px;
+  border-radius: 18px 18px 2px 2px;
+  border: 2px solid #c5b9a8;
+  background: #232d3c;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .manor-door-arch {
+    width: 46px;
+    height: 60px;
+    border-radius: 23px 23px 3px 3px;
+  }
+}
+
+.door-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 65%, rgba(255, 214, 128, 0.85), rgba(140, 82, 36, 0.4));
+}
+
+.door-candy-cane {
+  position: relative;
+  width: 20px;
+  height: 30px;
+  z-index: 1;
+}
+
+/* Standalone Corner Christmas Tree (Bottom-Right in front of Manor) */
+.corner-tree-wrap {
+  position: absolute;
+  right: 0;
+  bottom: -10px;
+  width: clamp(166px, 43vw, 210px);
+  aspect-ratio: 4 / 5;
+  z-index: 7;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
 @media (min-width: 768px) {
-  .globe-stage {
-    width: min(84vw, 640px);
+  .corner-tree-wrap {
+    right: -18px;
+    bottom: -14px;
+    width: clamp(230px, 31vw, 290px);
   }
 }
 
-.globe-assembly {
-  position: relative;
-  width: min(88vw, 405px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: grab;
-  touch-action: pan-y;
+.corner-tree-wrap.is-swaying {
+  animation: treeWindSway 750ms var(--ease-out);
 }
 
-@media (min-width: 768px) {
-  .globe-assembly {
-    width: min(56dvh, 490px);
+@keyframes treeWindSway {
+  0% {
+    transform: rotateZ(0deg);
   }
-}
-
-.globe-assembly.is-shaking {
-  cursor: grabbing;
-}
-
-/* Spherical Glass Dome */
-.globe-dome {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  overflow: hidden;
-  z-index: 2;
-  background: radial-gradient(
-    circle at 50% 44%,
-    rgba(20, 44, 72, 0.56) 0%,
-    rgba(10, 24, 42, 0.68) 65%,
-    rgba(6, 15, 28, 0.8) 100%
-  );
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.52),
-    0 0 42px rgba(246, 207, 115, 0.14);
-}
-
-.globe-inner-backdrop {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 35%, rgba(255, 232, 168, 0.14), transparent 55%),
-    radial-gradient(circle at 50% 82%, rgba(255, 255, 255, 0.14), transparent 36%);
-  pointer-events: none;
+  25% {
+    transform: rotateZ(-2.5deg);
+  }
+  55% {
+    transform: rotateZ(2deg);
+  }
+  80% {
+    transform: rotateZ(-1deg);
+  }
+  100% {
+    transform: rotateZ(0deg);
+  }
 }
 
 .tree-canvas {
@@ -151,137 +609,15 @@
   z-index: 1;
 }
 
-/* Curved Glass Specular Highlights & Rim Refraction */
-.globe-glass-overlay {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 6;
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.32),
-    inset 0 0 0 5px rgba(190, 224, 255, 0.12),
-    inset 14px 18px 36px rgba(255, 255, 255, 0.16),
-    inset -16px -22px 40px rgba(6, 16, 30, 0.45);
-}
-
-.glass-specular-arc {
-  position: absolute;
-  top: 7%;
-  left: 11%;
-  width: 44%;
-  height: 30%;
-  border-radius: 50%;
-  border-top: 4px solid rgba(255, 255, 255, 0.46);
-  border-left: 2px solid rgba(255, 255, 255, 0.24);
-  transform: rotate(-32deg);
-  filter: blur(0.6px);
-}
-
-.glass-specular-dot {
-  position: absolute;
-  top: 19%;
-  left: 15%;
-  width: 14px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.58);
-  transform: rotate(-36deg);
-}
-
-.glass-warm-rim {
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  border-bottom: 3px solid rgba(246, 207, 115, 0.24);
-  border-right: 2px solid rgba(246, 207, 115, 0.14);
-}
-
-/* Stepped Walnut Wood & Brushed Brass Pedestal */
-.globe-pedestal {
-  position: relative;
-  width: 68%;
-  margin-top: -18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 3;
-  filter: drop-shadow(0 16px 22px rgba(4, 10, 22, 0.55));
-}
-
-.pedestal-brass-collar {
-  width: 78%;
-  height: 11px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #8b6520 0%, #f5da88 28%, #fff1be 50%, #cfa146 74%, #755315 100%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.65);
-}
-
-.pedestal-wood-upper {
-  width: 86%;
-  height: 36px;
-  border-radius: 10px 10px 4px 4px;
-  background: linear-gradient(
-    90deg,
-    #3d2010 0%,
-    #6d3b1e 20%,
-    #935730 48%,
-    #69381b 78%,
-    #341b0d 100%
-  );
-  border-top: 1px solid rgba(255, 220, 175, 0.28);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pedestal-plaque {
-  padding: 3px 14px;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #f3d27d 0%, #d4a03d 55%, #f6df98 100%);
-  border: 1px solid rgba(90, 56, 12, 0.55);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.2;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  color: #2f1a0a;
-}
-
-.pedestal-wood-lower {
-  width: 96%;
-  height: 16px;
-  border-radius: 6px 6px 8px 8px;
-  background: linear-gradient(
-    90deg,
-    #31180b 0%,
-    #5f3117 22%,
-    #824926 50%,
-    #572c14 80%,
-    #291308 100%
-  );
-  border-top: 1px solid rgba(255, 210, 160, 0.18);
-}
-
-.pedestal-brass-foot {
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #755315 0%, #e5be66 25%, #fff0b8 50%, #c8983b 75%, #664710 100%);
-}
-
-/* Star Button & 6 Photo Ornaments inside Dome */
 .tree-star-btn {
   position: absolute;
   left: 50%;
-  top: 10%;
-  width: 52px;
-  height: 52px;
+  top: 8.5%;
+  width: 46px;
+  height: 46px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  z-index: 5;
+  z-index: 6;
   transition: transform 160ms var(--ease-out);
 }
 
@@ -294,7 +630,7 @@
   inset: 6px;
   border-radius: 50%;
   opacity: 0;
-  background: radial-gradient(circle, rgba(255, 240, 178, 0.5), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 240, 178, 0.55), transparent 70%);
   transition: opacity 180ms ease;
 }
 
@@ -308,20 +644,21 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
+  will-change: transform;
 }
 
 .ornament-card {
   position: absolute;
   pointer-events: auto;
-  width: clamp(54px, 13.5vw, 80px);
-  padding: 4px 4px 12px;
+  width: clamp(40px, 10.5vw, 58px);
+  padding: 3px 3px 9px;
   background: #fdf9f0;
-  border-radius: 6px;
+  border-radius: 5px;
   border: 1px solid rgba(255, 232, 168, 0.8);
   box-shadow:
-    0 10px 22px rgba(0, 0, 0, 0.48),
-    0 0 14px rgba(246, 207, 115, 0.28);
+    0 10px 20px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(246, 207, 115, 0.28);
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
   transition:
     transform 180ms var(--ease-out),
@@ -332,10 +669,10 @@
 .ornament-card::before {
   content: '';
   position: absolute;
-  top: -10px;
+  top: -9px;
   left: 50%;
   width: 1.5px;
-  height: 10px;
+  height: 9px;
   transform: translateX(-50%);
   background: linear-gradient(180deg, rgba(246, 207, 115, 0.2), rgba(255, 232, 168, 0.9));
 }
@@ -359,7 +696,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ornament-card:hover {
-    transform: translate(-50%, -54%) rotate(0deg) scale(1.08);
+    transform: translate(-50%, -54%) rotate(0deg) scale(1.1);
     box-shadow:
       0 14px 26px rgba(0, 0, 0, 0.55),
       0 0 20px rgba(255, 232, 168, 0.52);
@@ -384,9 +721,9 @@
 
 .ornament-badge {
   position: absolute;
-  right: 4px;
+  right: 3px;
   bottom: 1px;
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 600;
   color: #7c5c43;
 }
@@ -402,28 +739,86 @@
   }
 }
 
-/* Desk Gifts & Wax-Sealed Letter beside Pedestal */
+/* Always-visible Cute Arrow Callouts */
+.callout-arrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 9;
+  color: rgba(255, 238, 190, 0.94);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(12.5px, 3vw, 15px);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78);
+  white-space: nowrap;
+}
+
+.callout-arrow svg {
+  width: 44px;
+  height: 26px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+.callout-advent {
+  top: -12px;
+  left: 6%;
+}
+
+.callout-star {
+  top: -18px;
+  left: 8%;
+}
+
+.callout-photos {
+  top: 34%;
+  right: -12px;
+}
+
+@media (max-width: 639px) {
+  .callout-advent {
+    top: -18px;
+    left: 2%;
+  }
+  .callout-star {
+    top: -16px;
+    left: 0;
+  }
+  .callout-photos {
+    top: 26%;
+    right: 2px;
+  }
+  .callout-arrow svg {
+    width: 30px;
+    height: 18px;
+  }
+}
+
+/* Doorstep Gift & Wax-Sealed Envelope */
 .desk-side-gifts {
   position: relative;
-  width: min(94%, 440px);
+  width: min(86%, 300px);
+  align-self: flex-start;
+  margin-left: 10px;
+  margin-top: 4px;
   display: flex;
   align-items: flex-end;
-  justify-content: space-between;
-  margin-top: -16px;
-  padding-bottom: 18px;
-  z-index: 5;
+  gap: 20px;
+  z-index: 8;
   pointer-events: none;
 }
 
 @media (min-width: 768px) {
   .desk-side-gifts {
     position: absolute;
-    bottom: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(94%, 490px);
-    margin-top: 0;
-    padding-bottom: 0;
+    left: 8%;
+    bottom: -18px;
+    width: auto;
+    margin: 0;
+    gap: 24px;
   }
 }
 
@@ -433,64 +828,6 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-}
-
-/* Always-visible Cute Arrow Callouts */
-.callout-arrow {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  pointer-events: none;
-  z-index: 8;
-  color: rgba(255, 234, 178, 0.92);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: clamp(13px, 3.2vw, 15.5px);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
-  white-space: nowrap;
-}
-
-.callout-arrow svg {
-  width: 52px;
-  height: 30px;
-  flex-shrink: 0;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
-}
-
-.callout-star {
-  top: 2%;
-  left: 10%;
-}
-
-.callout-photos {
-  top: 28%;
-  left: -2%;
-}
-
-.callout-shake {
-  top: 20%;
-  right: 0%;
-}
-
-@media (max-width: 600px) {
-  .callout-star {
-    top: -4%;
-    left: 3%;
-  }
-  .callout-photos {
-    top: 32%;
-    left: 0;
-  }
-  .callout-shake {
-    top: 15%;
-    right: 0;
-  }
-  .callout-arrow svg {
-    width: 34px;
-    height: 22px;
-  }
 }
 
 .callout-mini {
@@ -503,179 +840,14 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-  font-size: 13.5px;
-  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.85);
+  font-size: 13px;
+  text-shadow: 0 2px 8px rgba(4, 12, 24, 0.88);
   white-space: nowrap;
 }
 
 .callout-mini svg {
-  width: 26px;
-  height: 18px;
-}
-
-.dock-wrapper {
-  width: 100%;
-  max-width: 780px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  z-index: 4;
-}
-
-.dock-callout {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(8, 20, 36, 0.78);
-  border: 1px solid rgba(255, 224, 148, 0.25);
-  color: var(--gold-bright);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 13.5px;
-  pointer-events: none;
-}
-
-.dock-callout svg {
-  width: 18px;
+  width: 24px;
   height: 16px;
-}
-
-/* 4 Couple Storytelling Hotspots */
-.couples-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.couple-hotspot {
-  position: absolute;
-  transform: translate(-50%, -80%);
-  pointer-events: auto;
-  border-radius: 14px;
-  background: transparent;
-  transition: transform 160ms var(--ease-out), background-color 180ms ease;
-}
-
-.couple-hotspot:active {
-  transform: translate(-50%, -80%) scale(0.95);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .couple-hotspot:hover {
-    background: rgba(255, 232, 168, 0.1);
-  }
-}
-
-.couple-era-tag {
-  position: absolute;
-  left: 50%;
-  bottom: -16px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: rgba(8, 20, 36, 0.78);
-  border: 1px solid rgba(255, 224, 148, 0.28);
-  color: var(--gold-bright);
-  font-size: 10px;
-  font-weight: 600;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-}
-
-@media (max-width: 639px) {
-  .couple-era-tag {
-    font-size: 9px;
-    padding: 1px 5px;
-    bottom: -13px;
-  }
-}
-
-.couple-story-bubble {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%) translateY(4px) scale(0.95);
-  transform-origin: bottom center;
-  white-space: nowrap;
-  padding: 5px 11px;
-  border-radius: 12px;
-  background: rgba(10, 23, 40, 0.9);
-  border: 1px solid rgba(255, 224, 148, 0.45);
-  color: var(--gold-bright);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 14px;
-  line-height: 1.25;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
-  pointer-events: none;
-  opacity: 0;
-  transition:
-    opacity 160ms var(--ease-out),
-    transform 160ms var(--ease-out);
-}
-
-.couple-story-bubble::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 8px;
-  height: 8px;
-  background: rgba(10, 23, 40, 0.9);
-  border-right: 1px solid rgba(255, 224, 148, 0.45);
-  border-bottom: 1px solid rgba(255, 224, 148, 0.45);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.couple-hotspot[data-active='true'] .couple-story-bubble {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-  transition:
-    opacity 240ms var(--ease-out),
-    transform 240ms var(--ease-out);
-}
-
-.couple-hotspot[data-active='true'] .couple-era-tag {
-  border-color: var(--border-gold-bright);
-  box-shadow: 0 0 12px rgba(246, 207, 115, 0.32);
-}
-
-@media (max-width: 639px) {
-  .couple-story-bubble {
-    font-size: 12.5px;
-    padding: 4px 9px;
-  }
-  .couple-hotspot[data-stage='childhood'] .couple-story-bubble {
-    left: 0;
-    transform: translateX(0) translateY(4px) scale(0.95);
-    transform-origin: bottom left;
-  }
-  .couple-hotspot[data-stage='childhood'][data-active='true'] .couple-story-bubble {
-    transform: translateX(0) translateY(0) scale(1);
-  }
-  .couple-hotspot[data-stage='childhood'] .couple-story-bubble::after {
-    left: 18px;
-  }
-  .couple-hotspot[data-stage='elder'] .couple-story-bubble {
-    left: auto;
-    right: 0;
-    transform: translateX(0) translateY(4px) scale(0.95);
-    transform-origin: bottom right;
-  }
-  .couple-hotspot[data-stage='elder'][data-active='true'] .couple-story-bubble {
-    transform: translateX(0) translateY(0) scale(1);
-  }
-  .couple-hotspot[data-stage='elder'] .couple-story-bubble::after {
-    left: auto;
-    right: 18px;
-    transform: translateX(50%) rotate(45deg);
-  }
 }
 
 .gift-burst-btn,
@@ -686,8 +858,8 @@
 
 .gift-burst-btn {
   position: relative;
-  width: clamp(54px, 13vw, 66px);
-  height: clamp(44px, 10.5vw, 52px);
+  width: clamp(54px, 13vw, 64px);
+  height: clamp(44px, 10.5vw, 50px);
   border-radius: 9px;
   background: linear-gradient(145deg, #c62e3d 0%, #831623 100%);
   border: 1px solid rgba(255, 224, 148, 0.55);
@@ -735,7 +907,7 @@
 .gift-caption {
   position: absolute;
   left: 50%;
-  bottom: -22px;
+  bottom: -21px;
   transform: translateX(-50%);
   white-space: nowrap;
   padding: 2px 9px;
@@ -828,7 +1000,7 @@
 .envelope-hint {
   position: absolute;
   left: 50%;
-  bottom: -22px;
+  bottom: -21px;
   transform: translateX(-50%);
   white-space: nowrap;
   padding: 2px 10px;
@@ -849,6 +1021,38 @@
 }
 
 /* Floating Control Dock */
+.dock-wrapper {
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 4;
+  margin-top: 8px;
+}
+
+.dock-callout {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 20, 36, 0.78);
+  border: 1px solid rgba(255, 224, 148, 0.25);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 13.5px;
+  pointer-events: none;
+}
+
+.dock-callout svg {
+  width: 18px;
+  height: 16px;
+}
+
 .control-dock {
   width: 100%;
   max-width: 760px;
@@ -923,7 +1127,6 @@
   }
 }
 
-/* Music EQ bars */
 .music-bars {
   display: inline-flex;
   align-items: flex-end;
@@ -1173,7 +1376,7 @@
   transform: scale(1.25);
 }
 
-/* Wax-Seal Love Letter Sheet */
+/* Handwritten Postcard Love Letter Sheet */
 .letter-backdrop {
   position: fixed;
   inset: 0;
@@ -1240,7 +1443,6 @@
   z-index: 2;
 }
 
-/* Cute Christmas Doodles on Card */
 .letter-doodle {
   pointer-events: none;
 }
@@ -1378,6 +1580,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ornament-card,
   .letter-paragraph,
+  .corner-tree-wrap.is-swaying,
   .dock-btn[aria-pressed='true'] .music-bars i {
     animation: none;
   }

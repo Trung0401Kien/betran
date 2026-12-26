@@ -22,6 +22,12 @@ export interface CoupleStage {
   story: string;
 }
 
+export interface AdventSurprise {
+  day: string;
+  icon: string;
+  message: string;
+}
+
 export interface LetterContent {
   dateLabel: string;
   heading: string;
@@ -35,6 +41,7 @@ export interface SiteContent {
   subtitle: string;
   memories: OrnamentMemory[];
   coupleStories: CoupleStage[];
+  adventSurprises: AdventSurprise[];
   letter: LetterContent;
 }
 
@@ -43,7 +50,7 @@ export interface SiteContent {
  */
 export const SITE_CONTENT: SiteContent = {
   recipientName: 'Bảo Trân',
-  subtitle: 'Kéo nhẹ quả cầu để lắc tuyết, bấm ảnh để xem hoặc chạm vào 4 cặp đôi quanh phố tuyết nha mình.',
+  subtitle: '',
   memories: [
     {
       id: 'mem-1',
@@ -121,6 +128,13 @@ export const SITE_CONTENT: SiteContent = {
       eraLabel: 'Về già',
       story: 'Mùa đông năm nay lạnh nhỉ♥',
     },
+  ],
+  adventSurprises: [
+    { day: '04', icon: '🕯️', message: 'Một ngọn nến ấm cho những tối hết mệt nè' },
+    { day: '12', icon: '☕', message: 'Ly cacao nóng hổi cho bé Miu đỡ lạnh tay' },
+    { day: '18', icon: '🧦', message: 'Tất đỏ đựng đầy bình an cho cuối năm suôn sẻ' },
+    { day: '24', icon: '🔔', message: 'Chuông Noel reo nhẹ: nhớ cười nhiều lên nha' },
+    { day: '25', icon: '🎁', message: 'Quà đến trước, anh đến sau — nhớ giữ sức khỏe!' },
   ],
   letter: {
     dateLabel: 'Giáng Sinh đầu tiên • 24/12',

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#040914" />
-    <title>Giáng Sinh An Lành • Bé Trân</title>
+    <title>Giáng Sinh An Lành • Bảo Trân</title>
     <meta
       name="description"
-      content="Quả cầu tuyết Noel và bức thư mùa đông gửi riêng cho bé Trân."
+      content="Ngôi nhà Noel 4 thế hệ, cây thông góc nhà và bức thư mùa đông gửi riêng cho Bảo Trân."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,9 +18,6 @@
   </head>
   <body>
     <canvas id="sky-canvas" class="sky-canvas" aria-hidden="true"></canvas>
-
-    <!-- Interactive Storytelling Hotspots for the 4 Couples (Childhood -> Elder) -->
-    <div class="couples-layer" id="couples-layer" aria-label="Hành trình 4 cặp đôi theo năm tháng"></div>
 
     <main class="app-shell">
       <!-- Top Header & Countdown -->
@@ -33,135 +30,114 @@
 
         <h1 class="hero-title">
           Giáng Sinh An Lành,
-          <span class="hero-name" id="recipient-name">Bé Trân</span>
+          <span class="hero-name" id="recipient-name">Bảo Trân</span>
         </h1>
-        <p class="hero-subtitle" id="hero-subtitle">
-          Kéo nhẹ quả cầu để lắc tuyết, bấm ảnh để xem hoặc chạm vào 4 cặp đôi quanh phố tuyết nha bé iu.
-        </p>
+        <p class="hero-subtitle" id="hero-subtitle"></p>
       </header>
 
-      <!-- Snow Globe Centerpiece Stage -->
-      <section class="globe-stage" id="globe-stage" aria-label="Quả cầu tuyết Noel của bé Trân">
-        <!-- Always-visible Cute Arrow Callouts -->
-        <div class="callout-arrow callout-star" aria-hidden="true">
-          <span class="callout-label">Chạm ngôi sao ✨</span>
-          <svg viewBox="0 0 64 36" fill="none">
-            <path d="M4 10 C22 2, 42 10, 56 26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3" />
-            <path d="M49 26 L57 27 L55 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </div>
+      <!-- 3-Story Manor House + Corner Christmas Tree Centerpiece -->
+      <section class="manor-stage" id="manor-stage" aria-label="Ngôi nhà Noel và cây thông kỷ niệm của Bảo Trân">
+        <div class="manor-tilt-wrap" id="manor-tilt-wrap">
+          <!-- Cute Arrow Callout for Advent Windows -->
+          <div class="callout-arrow callout-advent" aria-hidden="true">
+            <span class="callout-label">Chạm cửa sổ số nha 🪟</span>
+            <svg viewBox="0 0 64 36" fill="none">
+              <path d="M6 10 C24 4, 42 12, 56 26" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3" />
+              <path d="M49 26 L57 27 L55 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
 
-        <div class="callout-arrow callout-photos" aria-hidden="true">
-          <span class="callout-label">Bấm xem ảnh bé iu 📸</span>
-          <svg viewBox="0 0 68 38" fill="none">
-            <path d="M6 12 C24 22, 44 24, 60 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3" />
-            <path d="M53 13 L61 16 L56 23" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </div>
+          <!-- 3-Story Vector European Manor House (4 Generations inside) -->
+          <div class="manor-house" id="manor-house"></div>
 
-        <div class="callout-arrow callout-shake" aria-hidden="true">
-          <svg viewBox="0 0 64 38" fill="none">
-            <path d="M58 10 C38 8, 22 16, 8 28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3" />
-            <path d="M15 29 L7 29 L9 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <span class="callout-label">Kéo lắc tuyết ❄️</span>
-        </div>
+          <!-- Standalone Christmas Tree at the Bottom-Right Corner of the House -->
+          <div class="corner-tree-wrap" id="corner-tree-wrap">
+            <div class="callout-arrow callout-star" aria-hidden="true">
+              <span class="callout-label">Chạm sao ✨</span>
+              <svg viewBox="0 0 54 32" fill="none">
+                <path d="M6 10 C20 4, 34 10, 46 22" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 3" />
+                <path d="M40 22 L47 23 L45 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
 
-        <div class="globe-tilt-wrap" id="globe-tilt-wrap">
-          <div class="globe-assembly" id="globe-assembly">
-            <!-- Glass Sphere -->
-            <div class="globe-dome" id="globe-dome">
-              <div class="globe-inner-backdrop" aria-hidden="true"></div>
-              <canvas id="tree-canvas" class="tree-canvas" aria-hidden="true"></canvas>
+            <div class="callout-arrow callout-photos" aria-hidden="true">
+              <svg viewBox="0 0 56 32" fill="none">
+                <path d="M50 10 C34 8, 22 14, 10 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="3 3" />
+                <path d="M16 25 L9 25 L11 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span class="callout-label">Ảnh bé iu 📸</span>
+            </div>
 
-              <!-- Clickable Top Star -->
+            <canvas id="tree-canvas" class="tree-canvas" aria-hidden="true"></canvas>
+
+            <button
+              type="button"
+              class="tree-star-btn"
+              id="tree-star-btn"
+              aria-label="Chạm ngôi sao để thắp sáng rực rỡ"
+              data-tooltip="Chạm ngôi sao để bắn pháo hoa nè ⭐"
+            >
+              <span class="star-glow" aria-hidden="true"></span>
+            </button>
+
+            <div class="ornaments-layer" id="ornaments-layer"></div>
+          </div>
+
+          <!-- Doorstep Gift & 3D Wax-Sealed Envelope -->
+          <div class="desk-side-gifts">
+            <div class="gift-wrap">
+              <div class="callout-mini callout-gift" aria-hidden="true">
+                <span>Pháo hoa nè!</span>
+                <svg viewBox="0 0 36 24" fill="none">
+                  <path d="M6 4 C14 14, 22 18, 30 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M25 14 L31 19 L24 22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
               <button
                 type="button"
-                class="tree-star-btn"
-                id="tree-star-btn"
-                aria-label="Chạm ngôi sao để thắp sáng rực rỡ"
-                data-tooltip="Chạm ngôi sao để thắp sáng ước mơ Noel ⭐"
+                class="gift-burst-btn"
+                id="gift-burst-btn"
+                aria-label="Mở hộp quà pháo hoa ánh vàng"
+                data-tooltip="Bấm nhẹ mở pháo hoa bắn khắp trời nè bé iu ✨"
               >
-                <span class="star-glow" aria-hidden="true"></span>
+                <span class="gift-ribbon-v" aria-hidden="true"></span>
+                <span class="gift-ribbon-h" aria-hidden="true"></span>
+                <span class="gift-bow" aria-hidden="true"></span>
+                <span class="gift-caption">Quà nhỏ</span>
               </button>
+            </div>
 
-              <!-- 6 Interactive Photo Ornaments -->
-              <div class="ornaments-layer" id="ornaments-layer"></div>
-
-              <!-- Glass Curvature, Specular Highlight & Rim Refraction -->
-              <div class="globe-glass-overlay" aria-hidden="true">
-                <span class="glass-specular-arc" id="glass-specular-arc"></span>
-                <span class="glass-specular-dot" id="glass-specular-dot"></span>
-                <span class="glass-warm-rim"></span>
+            <div class="envelope-wrap">
+              <div class="callout-mini callout-letter" aria-hidden="true">
+                <span>Đọc thư nha 💌</span>
+                <svg viewBox="0 0 36 24" fill="none">
+                  <path d="M30 4 C22 14, 14 18, 6 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                  <path d="M11 14 L5 19 L12 22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </div>
+              <button
+                type="button"
+                class="envelope-trigger"
+                id="envelope-trigger"
+                aria-label="Mở bức thư gửi Bé Trân"
+                data-tooltip="Thư tay anh viết riêng cho bé Miu nè 💌"
+              >
+                <span class="envelope-flap" aria-hidden="true"></span>
+                <span class="envelope-body" aria-hidden="true">
+                  <span class="envelope-to">Gửi Bé Trân</span>
+                </span>
+                <span class="wax-seal" aria-hidden="true">♥</span>
+                <span class="envelope-hint">Mở thư</span>
+              </button>
             </div>
-
-            <!-- Stepped Walnut Wood & Brushed Brass Pedestal -->
-            <div class="globe-pedestal" aria-hidden="true">
-              <div class="pedestal-brass-collar"></div>
-              <div class="pedestal-wood-upper">
-                <div class="pedestal-plaque">Bé Trân • Noel 2026</div>
-              </div>
-              <div class="pedestal-wood-lower"></div>
-              <div class="pedestal-brass-foot"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Desk Gifts & Wax-Sealed Letter beside the Pedestal -->
-        <div class="desk-side-gifts">
-          <div class="gift-wrap">
-            <div class="callout-mini callout-gift" aria-hidden="true">
-              <span>Pháo hoa nè!</span>
-              <svg viewBox="0 0 36 24" fill="none">
-                <path d="M6 4 C14 14, 22 18, 30 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M25 14 L31 19 L24 22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <button
-              type="button"
-              class="gift-burst-btn"
-              id="gift-burst-btn"
-              aria-label="Mở hộp quà pháo hoa ánh vàng"
-              data-tooltip="Bấm nhẹ mở pháo hoa lấp lánh nè bé iu ✨"
-            >
-              <span class="gift-ribbon-v" aria-hidden="true"></span>
-              <span class="gift-ribbon-h" aria-hidden="true"></span>
-              <span class="gift-bow" aria-hidden="true"></span>
-              <span class="gift-caption">Quà nhỏ</span>
-            </button>
-          </div>
-
-          <div class="envelope-wrap">
-            <div class="callout-mini callout-letter" aria-hidden="true">
-              <span>Đọc thư nha 💌</span>
-              <svg viewBox="0 0 36 24" fill="none">
-                <path d="M30 4 C22 14, 14 18, 6 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M11 14 L5 19 L12 22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </div>
-            <button
-              type="button"
-              class="envelope-trigger"
-              id="envelope-trigger"
-              aria-label="Mở bức thư gửi Bé Trân"
-              data-tooltip="Thư tay anh viết riêng cho bà xã nè 💌"
-            >
-              <span class="envelope-flap" aria-hidden="true"></span>
-              <span class="envelope-body" aria-hidden="true">
-                <span class="envelope-to">Gửi Bé Trân</span>
-              </span>
-              <span class="wax-seal" aria-hidden="true">♥</span>
-              <span class="envelope-hint">Mở thư</span>
-            </button>
           </div>
         </div>
       </section>
 
-      <!-- Floating Control Dock with Cute Arrow Note -->
+      <!-- Floating Control Dock -->
       <div class="dock-wrapper">
         <div class="dock-callout" aria-hidden="true">
-          <span>Lắc tuyết, ngắm cực quang & nghe nhạc ở đây nè</span>
+          <span>Gọi bão tuyết, ngắm cực quang & nghe nhạc ở đây nè</span>
           <svg viewBox="0 0 28 22" fill="none">
             <path d="M14 2 C14 9, 14 14, 14 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.5 2.5" />
             <path d="M9 14 L14 20 L19 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -173,11 +149,11 @@
             type="button"
             class="dock-btn"
             id="shake-globe-btn"
-            aria-label="Lắc quả cầu tuyết"
-            data-tooltip="Lắc nhẹ cho tuyết xoáy lung linh trong cầu nè ❄️"
+            aria-label="Gọi bão tuyết rơi mạnh"
+            data-tooltip="Gọi một cơn bão tuyết lung linh bay khắp ngôi nhà ❄️"
           >
             <span class="dock-icon" aria-hidden="true">❄️</span>
-            <span class="dock-text">Lắc tuyết</span>
+            <span class="dock-text">Gọi bão tuyết</span>
           </button>
 
           <button
@@ -300,7 +276,7 @@
           ✕
         </button>
 
-        <!-- Cute Hand-Drawn Christmas Doodles (matching card form) -->
+        <!-- Cute Hand-Drawn Christmas Doodles -->
         <svg class="letter-doodle doodle-tree" viewBox="0 0 64 72" fill="none" aria-hidden="true">
           <rect x="25" y="55" width="14" height="10" rx="3" fill="#d9534f" stroke="#2f231e" stroke-width="2" />
           <path d="M32 10 C24 20, 17 26, 21 30 C14 35, 11 42, 16 46 C10 51, 13 57, 32 57 C51 57, 54 51, 48 46 C53 42, 50 35, 43 30 C47 26, 40 20, 32 10 Z" fill="#88a355" stroke="#2f231e" stroke-width="2" stroke-linejoin="round" />

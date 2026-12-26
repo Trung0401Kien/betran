@@ -4,18 +4,17 @@ import './styles/components.css';
 
 import { SITE_CONTENT } from './data/content';
 import { MusicBox } from './audio/musicBox';
-import { SkyEffectsCanvas, type CoupleAnchor } from './canvas/snowAndStars';
+import { SkyEffectsCanvas } from './canvas/snowAndStars';
 import { TreeRenderer } from './canvas/treeRenderer';
 import { initCountdown } from './ui/countdown';
 import { renderTreeOrnaments } from './ui/treeOrnaments';
 import { PhotoLightbox } from './ui/lightbox';
 import { LetterModal } from './ui/letterModal';
-import { GlobeShakeController } from './ui/globePhysics';
-import { Globe3DController } from './ui/globe3d';
+import { Scene3DController } from './ui/globe3d';
 import { CuteTooltipManager } from './ui/tooltips';
+import { ManorHouseUI } from './ui/manorHouse';
 
 function bootstrap(): void {
-  // Populate hero text from editable content config
   const nameEl = document.getElementById('recipient-name');
   const subtitleEl = document.getElementById('hero-subtitle');
   if (nameEl) nameEl.textContent = SITE_CONTENT.recipientName;
@@ -39,9 +38,7 @@ function bootstrap(): void {
   const musicBox = new MusicBox((playing, tuneTitle) => {
     musicToggleBtn.setAttribute('aria-pressed', String(playing));
     const shortTitle =
-      tuneTitle === 'We Wish You a Merry Christmas'
-        ? 'Merry Christmas'
-        : tuneTitle;
+      tuneTitle === 'We Wish You a Merry Christmas' ? 'Merry Christmas' : tuneTitle;
     musicToggleLabel.textContent = playing ? `Đang phát: ${shortTitle}` : 'Nhạc: Đã tắt';
   });
 
@@ -61,107 +58,14 @@ function bootstrap(): void {
     musicBox.nextTune();
   });
 
-  // 4. Canvas atmospheric snow/mountains/village/Santa/4-couples & sequential story showcase
+  // 4. Canvas Twilight-Aurora Sky + Shooting Stars + Standalone Corner Christmas Tree
   const skyCanvas = document.getElementById('sky-canvas') as HTMLCanvasElement;
   const treeCanvas = document.getElementById('tree-canvas') as HTMLCanvasElement;
-  const couplesLayer = document.getElementById('couples-layer')!;
 
-  const stageOrder: Array<CoupleAnchor['id']> = ['childhood', 'youth', 'middle', 'elder'];
-  let activeStageIdx = 0;
-  let stageTimerId: number | null = null;
-  let coupleHotspots: HTMLElement[] = [];
+  const skyEffects = new SkyEffectsCanvas(skyCanvas);
+  const treeRenderer = new TreeRenderer(treeCanvas);
 
-  const applyActiveStage = () => {
-    const activeId = stageOrder[activeStageIdx];
-    coupleHotspots.forEach((el) => {
-      el.dataset.active = el.dataset.stage === activeId ? 'true' : 'false';
-    });
-  };
-
-  const resetStageCycle = () => {
-    if (stageTimerId !== null) {
-      window.clearInterval(stageTimerId);
-    }
-    stageTimerId = window.setInterval(() => {
-      if (document.hidden) return;
-      activeStageIdx = (activeStageIdx + 1) % stageOrder.length;
-      applyActiveStage();
-    }, 3000);
-  };
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      resetStageCycle();
-    }
-  });
-
-  const syncCouplesLayer = (anchors: CoupleAnchor[]) => {
-    couplesLayer.innerHTML = '';
-    coupleHotspots = [];
-
-    anchors.forEach((anchor) => {
-      const stage = SITE_CONTENT.coupleStories.find((c) => c.id === anchor.id);
-      if (!stage) return;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'couple-hotspot';
-      btn.dataset.stage = stage.id;
-      btn.style.left = `${anchor.x}px`;
-      btn.style.top = `${anchor.y}px`;
-      btn.style.width = `${anchor.width}px`;
-      btn.style.height = `${anchor.height}px`;
-      btn.setAttribute('aria-label', `${stage.eraLabel}: ${stage.story}`);
-
-      const bubble = document.createElement('span');
-      bubble.className = 'couple-story-bubble';
-      bubble.textContent = stage.story;
-      btn.appendChild(bubble);
-
-      const tag = document.createElement('span');
-      tag.className = 'couple-era-tag';
-      tag.textContent = stage.eraLabel;
-      btn.appendChild(tag);
-
-      const focusStage = (withEffects: boolean) => {
-        const idx = stageOrder.indexOf(stage.id);
-        if (idx !== -1) {
-          activeStageIdx = idx;
-          applyActiveStage();
-          resetStageCycle();
-        }
-        if (withEffects) {
-          musicBox.playChime(1318.5);
-          skyEffects.spawnStardust(anchor.x, anchor.y - 20, 12);
-        }
-      };
-
-      btn.addEventListener('pointerenter', (e) => {
-        if (e.pointerType === 'mouse') {
-          focusStage(false);
-        }
-      });
-      btn.addEventListener('click', () => focusStage(true));
-
-      couplesLayer.appendChild(btn);
-      coupleHotspots.push(btn);
-    });
-
-    applyActiveStage();
-  };
-
-  resetStageCycle();
-
-  const skyEffects = new SkyEffectsCanvas(
-    skyCanvas,
-    syncCouplesLayer,
-    (dx, dy) => {
-      couplesLayer.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-    },
-  );
-  syncCouplesLayer(skyEffects.getCoupleAnchors());
-
-  // Tap empty night sky to summon a wish shooting star ✨
+  // Tap empty sky to summon a shooting star ✨
   window.addEventListener(
     'pointerdown',
     (e: PointerEvent) => {
@@ -169,7 +73,7 @@ function bootstrap(): void {
       if (!target) return;
       if (
         target.closest(
-          'button, .globe-assembly, .lightbox-panel, .letter-sheet, .control-dock, .hero-header',
+          'button, .manor-house, .corner-tree-wrap, .lightbox-panel, .letter-sheet, .control-dock, .hero-header',
         )
       ) {
         return;
@@ -182,28 +86,25 @@ function bootstrap(): void {
     { passive: true },
   );
 
-  const treeRenderer = new TreeRenderer(treeCanvas);
+  // 5. 3-Story Advent Manor House (4 Generations inside + 5 Interactive Advent Windows)
+  const manorHouseEl = document.getElementById('manor-house')!;
+  const manorHouse = new ManorHouseUI(
+    manorHouseEl,
+    SITE_CONTENT.coupleStories,
+    SITE_CONTENT.adventSurprises,
+    (x, y, freq) => {
+      musicBox.playChime(freq);
+      skyEffects.spawnStardust(x, y, 12);
+    },
+  );
 
-  // 5. Snow Globe 3D Tilt + Shake Physics (drag globe or press Shake button)
-  const globeTiltWrap = document.getElementById('globe-tilt-wrap')!;
-  const globeAssembly = document.getElementById('globe-assembly')!;
-  const ornamentsLayerEl = document.getElementById('ornaments-layer')!;
-  const specularArcEl = document.getElementById('glass-specular-arc');
-  const specularDotEl = document.getElementById('glass-specular-dot');
-  new Globe3DController(globeTiltWrap, ornamentsLayerEl, specularArcEl, specularDotEl);
-
-  const shakeGlobeBtn = document.getElementById('shake-globe-btn') as HTMLButtonElement;
-  const globeShake = new GlobeShakeController(globeAssembly, (intensity) => {
-    treeRenderer.shakeSnow(intensity);
-  });
-
-  shakeGlobeBtn.addEventListener('click', () => {
-    globeShake.triggerShakeButton();
-    musicBox.playChime(1567.98);
-  });
-
-  // 6. Interactive Tree Ornaments (6 photos) + Origin-Aware Lightbox
+  // 6. 3D Parallax Scene Controller (Manor + Corner Tree + 6 Photo Ornaments)
+  const manorTiltWrap = document.getElementById('manor-tilt-wrap')!;
+  const cornerTreeWrap = document.getElementById('corner-tree-wrap')!;
   const ornamentsLayer = document.getElementById('ornaments-layer')!;
+  new Scene3DController(manorTiltWrap, cornerTreeWrap, ornamentsLayer);
+
+  // 7. Interactive Tree Ornaments (6 photos) + Origin-Aware 3D Lightbox
   let ornamentEls: HTMLElement[] = [];
 
   const lightbox = new PhotoLightbox(
@@ -219,7 +120,7 @@ function bootstrap(): void {
     lightbox.open(idx, triggerEl);
   });
 
-  // 7. Wax-Sealed Love Letter Modal
+  // 8. 3D Wax-Sealed Love Letter Modal
   const envelopeTrigger = document.getElementById('envelope-trigger')!;
   new LetterModal(SITE_CONTENT.letter, envelopeTrigger, () => {
     musicBox.playCelebrationArpeggio();
@@ -227,7 +128,8 @@ function bootstrap(): void {
     skyEffects.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 42);
   });
 
-  // 8. Star, Gift Box & Aurora Stargazing Toggle
+  // 9. Snow Squall ("Gọi bão tuyết"), Aurora Night Toggle, Star & Gift Fireworks
+  const squallBtn = document.getElementById('shake-globe-btn') as HTMLButtonElement;
   const celebrateBtn = document.getElementById('celebrate-btn') as HTMLButtonElement;
   const celebrateIcon = document.getElementById('celebrate-icon')!;
   const celebrateLabel = document.getElementById('celebrate-label')!;
@@ -236,23 +138,30 @@ function bootstrap(): void {
 
   const triggerFireworks = (originX?: number, originY?: number) => {
     treeRenderer.triggerStarPulse();
-    treeRenderer.shakeSnow(0.95);
     musicBox.playCelebrationArpeggio();
     const starPos = treeRenderer.getStarViewportPosition();
     skyEffects.spawnGrandFireworks(originX ?? starPos.x, originY ?? starPos.y);
   };
 
+  squallBtn.addEventListener('click', () => {
+    skyEffects.triggerSnowSquall();
+    cornerTreeWrap.classList.remove('is-swaying');
+    void cornerTreeWrap.offsetWidth;
+    cornerTreeWrap.classList.add('is-swaying');
+    musicBox.playChime(1567.98);
+  });
+
   celebrateBtn.addEventListener('click', () => {
     const isAuroraNight = skyEffects.toggleAuroraNight();
+    manorHouse.setAuroraMode(isAuroraNight);
     treeRenderer.setMode(isAuroraNight ? 'aurora' : 'warm-gold');
     celebrateBtn.setAttribute('aria-pressed', String(isAuroraNight));
     celebrateIcon.textContent = isAuroraNight ? '✨' : '🌌';
     celebrateLabel.textContent = isAuroraNight ? 'Thắp sáng Noel' : 'Ngắm cực quang';
     celebrateBtn.dataset.tooltip = isAuroraNight
-      ? 'Bật sáng lại cả phố tuyết Giáng Sinh ✨'
+      ? 'Bật sáng lại cả ngôi nhà Noel ✨'
       : 'Tắt bớt đèn phố để ngắm cực quang & ánh lửa ấm nè 🌌';
 
-    // Subtle blur(2px) crossfade on state switch per emil-design-eng
     celebrateLabel.animate(
       [
         { opacity: 0.65, filter: 'blur(2px)' },

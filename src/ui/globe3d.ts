@@ -1,16 +1,12 @@
 /**
- * Spring-damped 3D Snow Globe Tilt & Convex Lens Specular Controller (0KB dependencies).
- * - Smoothly tilts the globe dome ±8° toward pointer / touch drag
- * - Shifts convex glass highlights opposite the tilt for true lens depth
- * - Offsets the 6 photo Polaroids slightly forward relative to the tree
- * - Sleeps at 0% CPU once settled; honors prefers-reduced-motion
+ * Spring-damped 3D Depth & Tilt Controller for the Manor House and Corner Christmas Tree.
+ * Smoothly tilts the scene toward pointer/touch position and sleeps at 0% CPU when settled.
  */
 
-export class Globe3DController {
-  private tiltWrap: HTMLElement;
+export class Scene3DController {
+  private manorWrap: HTMLElement;
+  private cornerTreeWrap: HTMLElement;
   private ornamentsLayer: HTMLElement;
-  private specularArc: HTMLElement | null;
-  private specularDot: HTMLElement | null;
 
   private targetRx = 0;
   private targetRy = 0;
@@ -21,17 +17,14 @@ export class Globe3DController {
   private reducedMotion = false;
 
   constructor(
-    tiltWrap: HTMLElement,
+    manorWrap: HTMLElement,
+    cornerTreeWrap: HTMLElement,
     ornamentsLayer: HTMLElement,
-    specularArc: HTMLElement | null,
-    specularDot: HTMLElement | null,
   ) {
-    this.tiltWrap = tiltWrap;
+    this.manorWrap = manorWrap;
+    this.cornerTreeWrap = cornerTreeWrap;
     this.ornamentsLayer = ornamentsLayer;
-    this.specularArc = specularArc;
-    this.specularDot = specularDot;
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     this.bindEvents();
   }
 
@@ -40,8 +33,8 @@ export class Globe3DController {
       if (this.reducedMotion) return;
       const nx = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       const ny = (clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-      this.targetRx = -ny * 7.5;
-      this.targetRy = nx * 8.5;
+      this.targetRx = -ny * 4.5;
+      this.targetRy = nx * 6.0;
       this.ensureLoop();
     };
 
@@ -87,7 +80,7 @@ export class Globe3DController {
       const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
       this.lastTime = now;
 
-      const lerp = Math.min(1, dt * 8.5);
+      const lerp = Math.min(1, dt * 8);
       this.curRx += (this.targetRx - this.curRx) * lerp;
       this.curRy += (this.targetRy - this.curRy) * lerp;
 
@@ -110,14 +103,8 @@ export class Globe3DController {
   }
 
   private applyTransforms(rx: number, ry: number): void {
-    this.tiltWrap.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    this.ornamentsLayer.style.transform = `translate3d(${(ry * 0.72).toFixed(2)}px, ${(-rx * 0.65).toFixed(2)}px, 0)`;
-
-    if (this.specularArc) {
-      this.specularArc.style.transform = `translate3d(${(-ry * 1.45).toFixed(2)}px, ${(rx * 1.25).toFixed(2)}px, 0) rotate(-32deg)`;
-    }
-    if (this.specularDot) {
-      this.specularDot.style.transform = `translate3d(${(-ry * 1.85).toFixed(2)}px, ${(rx * 1.55).toFixed(2)}px, 0) rotate(-36deg)`;
-    }
+    this.manorWrap.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    this.cornerTreeWrap.style.transform = `translate3d(${(ry * 1.1).toFixed(2)}px, ${(-rx * 0.8).toFixed(2)}px, 24px) rotateY(${(ry * 0.8).toFixed(2)}deg)`;
+    this.ornamentsLayer.style.transform = `translate3d(${(ry * 0.65).toFixed(2)}px, ${(-rx * 0.5).toFixed(2)}px, 0)`;
   }
 }

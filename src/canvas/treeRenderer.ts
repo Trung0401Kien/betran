@@ -1,8 +1,8 @@
 /**
- * Retina 2D Canvas inside the Glass Snow Globe:
- * 1) Inner white snow cushion + red-and-white tiered gift podium & mini gifts
- * 2) Lush 6-tier Christmas tree with snow-kissed tips, baubles, garlands & 68 fairy lights
- * 3) Dome-clipped swirling snow particles triggered when shaking the globe
+ * Retina 2D Canvas Standalone Corner Christmas Tree:
+ * Stands naturally at the front-right corner of the Manor House with
+ * snow-frosted pine tiers, 68 glowing fairy lights, glossy baubles,
+ * golden garlands, apex star, and 9 wrapped gifts at the base.
  */
 
 export type LightMode = 'warm-gold' | 'sparkle' | 'aurora';
@@ -23,17 +23,6 @@ interface GlassBauble {
   color: string;
 }
 
-interface InnerFlake {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  alpha: number;
-  phase: number;
-  settled: boolean;
-}
-
 const PALETTES: Record<LightMode, string[]> = {
   'warm-gold': ['#ffe8a8', '#f6cf73', '#ffb36b', '#fff5d6'],
   sparkle: ['#ffffff', '#ffe8a8', '#ff9ebb', '#9ce8ff'],
@@ -52,8 +41,6 @@ export class TreeRenderer {
   private mode: LightMode = 'warm-gold';
   private lights: FairyLight[] = [];
   private baubles: GlassBauble[] = [];
-  private innerSnow: InnerFlake[] = [];
-  private swirlEnergy = 0;
   private starBoost = 0;
   private reducedMotion = false;
   private lastTime = 0;
@@ -69,21 +56,14 @@ export class TreeRenderer {
 
     this.resize();
     this.buildDecorations();
-    this.buildInnerSnow();
     this.bindEvents();
     this.start();
-
-    // Gentle initial snow swirl on load
-    if (!this.reducedMotion) {
-      this.shakeSnow(0.75);
-    }
   }
 
   private bindEvents(): void {
     const ro = new ResizeObserver(() => {
       this.resize();
       this.buildDecorations();
-      this.buildInnerSnow();
     });
     ro.observe(this.canvas);
 
@@ -111,35 +91,11 @@ export class TreeRenderer {
     this.starBoost = 1;
   }
 
-  /**
-   * Swirls snow inside the glass sphere like shaking a real snow globe.
-   */
-  public shakeSnow(intensity = 1): void {
-    if (this.reducedMotion) return;
-    this.swirlEnergy = Math.min(1.5, Math.max(this.swirlEnergy, intensity));
-    const cx = this.width * 0.5;
-    const cy = this.height * 0.5;
-
-    for (let i = 0; i < this.innerSnow.length; i++) {
-      const f = this.innerSnow[i];
-      if (f.settled || Math.random() < 0.85) {
-        f.settled = false;
-        const dx = f.x - cx;
-        const dy = f.y - cy;
-        // Tangential vortex + upward lift
-        const angle = Math.atan2(dy, dx) + Math.PI * 0.5;
-        const burst = (55 + Math.random() * 140) * intensity;
-        f.vx = Math.cos(angle) * burst + (Math.random() - 0.5) * 70;
-        f.vy = -Math.abs(Math.sin(angle) * burst) - (40 + Math.random() * 90) * intensity;
-      }
-    }
-  }
-
   public getStarViewportPosition(): { x: number; y: number } {
     const rect = this.canvas.getBoundingClientRect();
     return {
       x: rect.left + rect.width * 0.5,
-      y: rect.top + rect.height * 0.1,
+      y: rect.top + rect.height * 0.08,
     };
   }
 
@@ -156,21 +112,21 @@ export class TreeRenderer {
   private buildDecorations(): void {
     const w = this.width;
     const h = this.height;
-    const apexY = h * 0.11;
-    const baseY = h * 0.745;
-    const maxHalfW = w * 0.39;
+    const apexY = h * 0.095;
+    const baseY = h * 0.8;
+    const maxHalfW = w * 0.43;
 
-    const totalLights = 62;
+    const totalLights = 68;
     this.lights = [];
     for (let i = 0; i < totalLights; i++) {
       const t = 0.06 + (i / totalLights) * 0.9;
       const y = apexY + t * (baseY - apexY);
-      const halfSpan = t * maxHalfW * 0.85;
+      const halfSpan = t * maxHalfW * 0.86;
       const wave = Math.sin(i * 2.25) * halfSpan;
       this.lights.push({
         x: w * 0.5 + wave,
         y: y + Math.cos(i * 1.7) * 4,
-        radius: 2.2 + (i % 3) * 0.8,
+        radius: 2.3 + (i % 3) * 0.85,
         phase: Math.random() * Math.PI * 2,
         speed: 1.8 + Math.random() * 2.6,
         paletteIndex: i % 4,
@@ -192,24 +148,8 @@ export class TreeRenderer {
     this.baubles = baubleRatios.map((b, idx) => ({
       x: w * 0.5 + b.t * maxHalfW * b.xOffset,
       y: apexY + b.t * (baseY - apexY),
-      radius: 4.8 + (idx % 3) * 1.4,
+      radius: 4.5 + (idx % 3) * 1.3,
       color: BAUBLE_COLORS[idx % BAUBLE_COLORS.length],
-    }));
-  }
-
-  private buildInnerSnow(): void {
-    const w = this.width;
-    const h = this.height;
-    const count = 95;
-    this.innerSnow = Array.from({ length: count }, () => ({
-      x: w * (0.14 + Math.random() * 0.72),
-      y: h * (0.1 + Math.random() * 0.75),
-      vx: (Math.random() - 0.5) * 16,
-      vy: 14 + Math.random() * 20,
-      radius: 1.2 + Math.random() * 2.1,
-      alpha: 0.55 + Math.random() * 0.42,
-      phase: Math.random() * Math.PI * 2,
-      settled: false,
     }));
   }
 
@@ -241,26 +181,40 @@ export class TreeRenderer {
     if (this.starBoost > 0) {
       this.starBoost = Math.max(0, this.starBoost - dt * 0.85);
     }
-    if (this.swirlEnergy > 0) {
-      this.swirlEnergy = Math.max(0, this.swirlEnergy - dt * 0.28);
-    }
 
     const cx = w * 0.5;
-    const apexY = h * 0.11;
-    const baseY = h * 0.745;
+    const apexY = h * 0.095;
+    const baseY = h * 0.8;
 
-    // 1. Inner White Snow Cushion + Red & White Podium + Mini Gifts (like reference photo)
-    this.drawInnerGlobeBase(ctx, cx, w, h, baseY);
+    // 1. Snow shadow & trunk beneath standalone corner tree
+    const shadowGrad = ctx.createRadialGradient(cx, h * 0.91, 8, cx, h * 0.91, w * 0.44);
+    shadowGrad.addColorStop(0, 'rgba(30, 50, 78, 0.42)');
+    shadowGrad.addColorStop(0.65, 'rgba(42, 68, 102, 0.16)');
+    shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = shadowGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, h * 0.91, w * 0.44, h * 0.055, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    // 2. 6 Lush Pine Tiers (taller & wider inside larger dome)
+    const trunkW = w * 0.08;
+    const trunkGrad = ctx.createLinearGradient(cx - trunkW / 2, 0, cx + trunkW / 2, 0);
+    trunkGrad.addColorStop(0, '#3a2216');
+    trunkGrad.addColorStop(0.5, '#6a4028');
+    trunkGrad.addColorStop(1, '#2b180f');
+    ctx.fillStyle = trunkGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx - trunkW / 2, baseY - 6, trunkW, h * 0.11, 4);
+    ctx.fill();
+
+    // 2. 6 Lush Pine Tiers
     const span = baseY - apexY;
     const tiers = [
-      { topY: apexY + span * 0.62, botY: baseY, halfW: w * 0.395, c1: '#092820', c2: '#134738' },
-      { topY: apexY + span * 0.48, botY: apexY + span * 0.76, halfW: w * 0.345, c1: '#0b2f26', c2: '#165240' },
-      { topY: apexY + span * 0.34, botY: apexY + span * 0.61, halfW: w * 0.285, c1: '#0e372c', c2: '#1a5d48' },
-      { topY: apexY + span * 0.21, botY: apexY + span * 0.46, halfW: w * 0.225, c1: '#114034', c2: '#1e6951' },
-      { topY: apexY + span * 0.1, botY: apexY + span * 0.31, halfW: w * 0.165, c1: '#14493b', c2: '#227359' },
-      { topY: apexY, botY: apexY + span * 0.18, halfW: w * 0.105, c1: '#185444', c2: '#278064' },
+      { topY: apexY + span * 0.62, botY: baseY, halfW: w * 0.44, c1: '#092820', c2: '#134738' },
+      { topY: apexY + span * 0.48, botY: apexY + span * 0.76, halfW: w * 0.38, c1: '#0b2f26', c2: '#165240' },
+      { topY: apexY + span * 0.34, botY: apexY + span * 0.61, halfW: w * 0.32, c1: '#0e372c', c2: '#1a5d48' },
+      { topY: apexY + span * 0.21, botY: apexY + span * 0.46, halfW: w * 0.25, c1: '#114034', c2: '#1e6951' },
+      { topY: apexY + span * 0.1, botY: apexY + span * 0.31, halfW: w * 0.18, c1: '#14493b', c2: '#227359' },
+      { topY: apexY, botY: apexY + span * 0.18, halfW: w * 0.115, c1: '#185444', c2: '#278064' },
     ];
 
     tiers.forEach((tier) => {
@@ -277,18 +231,18 @@ export class TreeRenderer {
         const x1 = cx - tier.halfW + (s / steps) * tier.halfW * 2;
         const x0 = cx - tier.halfW + ((s - 1) / steps) * tier.halfW * 2;
         const midX = (x0 + x1) * 0.5;
-        ctx.quadraticCurveTo(midX, tier.botY + 8, x0, tier.botY);
+        ctx.quadraticCurveTo(midX, tier.botY + 9, x0, tier.botY);
       }
       ctx.quadraticCurveTo(cx - tier.halfW * 0.55, (tier.topY + tier.botY) * 0.55, cx, tier.topY);
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(235, 245, 255, 0.25)';
+      ctx.strokeStyle = 'rgba(235, 245, 255, 0.28)';
       ctx.lineWidth = 1.4;
       ctx.stroke();
     });
 
-    // 3. Sweeping golden garland ribbons
+    // 3. Sweeping golden garlands
     this.drawGarland(cx, apexY, baseY, w);
 
     // 4. Glossy glass baubles
@@ -318,10 +272,10 @@ export class TreeRenderer {
       const intensity = Math.min(1, pulse + this.starBoost * 0.45);
       const color = palette[l.paletteIndex];
 
-      const haloR = l.radius * (3.2 + intensity * 2.2);
+      const haloR = l.radius * (3.4 + intensity * 2.2);
       const halo = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, haloR);
-      halo.addColorStop(0, this.hexToRgba(color, 0.7 * intensity));
-      halo.addColorStop(0.45, this.hexToRgba(color, 0.2 * intensity));
+      halo.addColorStop(0, this.hexToRgba(color, 0.72 * intensity));
+      halo.addColorStop(0.45, this.hexToRgba(color, 0.22 * intensity));
       halo.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = halo;
       ctx.beginPath();
@@ -336,113 +290,43 @@ export class TreeRenderer {
     }
     ctx.globalAlpha = 1;
 
-    // 6. Apex Glowing Star
-    this.drawStar(cx, apexY - 4, timeSec);
+    // 6. 9 Wrapped Christmas Gift Boxes tucked at the base of the tree
+    this.drawTreeGifts(ctx, cx, w, h);
 
-    // 7. Swirling Snow inside the Globe Dome
-    this.renderInnerSnow(ctx, w, h, timeSec, dt);
+    // 7. Apex Glowing Star
+    this.drawStar(cx, apexY - 4, timeSec);
   }
 
-  private drawInnerGlobeBase(
-    ctx: CanvasRenderingContext2D,
-    cx: number,
-    w: number,
-    h: number,
-    treeBaseY: number,
-  ): void {
-    // Soft snow floor filling the bottom bowl of the glass dome
-    const snowFloorTop = h * 0.77;
-    const snowGrad = ctx.createLinearGradient(0, snowFloorTop, 0, h);
-    snowGrad.addColorStop(0, '#ffffff');
-    snowGrad.addColorStop(0.5, '#e8f1fb');
-    snowGrad.addColorStop(1, '#c3d7ee');
-    ctx.fillStyle = snowGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    ctx.lineTo(0, snowFloorTop + 12);
-    ctx.quadraticCurveTo(cx, snowFloorTop - 16, w, snowFloorTop + 12);
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Red-and-white circular podium under the tree (inspired by reference globe!)
-    const podY = h * 0.805;
-    const podRx = w * 0.27;
-    const podRy = h * 0.048;
-
-    // Lower crimson ring
-    ctx.fillStyle = '#a81d2b';
-    ctx.beginPath();
-    ctx.ellipse(cx, podY + 8, podRx, podRy, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // White cream platform tier
-    const platGrad = ctx.createLinearGradient(cx - podRx, podY, cx + podRx, podY);
-    platGrad.addColorStop(0, '#dde6f2');
-    platGrad.addColorStop(0.5, '#ffffff');
-    platGrad.addColorStop(1, '#d6e1ee');
-    ctx.fillStyle = platGrad;
-    ctx.beginPath();
-    ctx.ellipse(cx, podY, podRx * 0.92, podRy * 0.9, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Upper red ribbon band directly under tree
-    ctx.fillStyle = '#c82b3a';
-    ctx.beginPath();
-    ctx.ellipse(cx, treeBaseY + 18, w * 0.145, h * 0.032, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#fff5ea';
-    ctx.beginPath();
-    ctx.ellipse(cx, treeBaseY + 13, w * 0.132, h * 0.026, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Wooden trunk rising from the upper podium
-    const trunkW = w * 0.055;
-    const trunkGrad = ctx.createLinearGradient(cx - trunkW / 2, 0, cx + trunkW / 2, 0);
-    trunkGrad.addColorStop(0, '#3a2216');
-    trunkGrad.addColorStop(0.5, '#6a4028');
-    trunkGrad.addColorStop(1, '#2b180f');
-    ctx.fillStyle = trunkGrad;
-    ctx.beginPath();
-    ctx.roundRect(cx - trunkW / 2, treeBaseY - 4, trunkW, 20, 3);
-    ctx.fill();
-
-    // Rich cluster of wrapped Christmas gift boxes tucked under the tree
+  private drawTreeGifts(ctx: CanvasRenderingContext2D, cx: number, w: number, h: number): void {
     const gifts = [
-      // Back row peeking around trunk
-      { dx: -0.215, dy: 0.755, gw: 22, gh: 19, box: '#195c46', ribbon: '#ffe8a8', bow: true },
-      { dx: -0.075, dy: 0.752, gw: 20, gh: 18, box: '#f6cf73', ribbon: '#b82534', bow: true },
-      { dx: 0.085, dy: 0.752, gw: 21, gh: 18, box: '#1e3f66', ribbon: '#ffe8a8', bow: true },
-      { dx: 0.215, dy: 0.755, gw: 22, gh: 19, box: '#b31f2e', ribbon: '#ffe8a8', bow: true },
-      // Front row along podium tier
-      { dx: -0.15, dy: 0.786, gw: 24, gh: 20, box: '#c82b3a', ribbon: '#ffe8a8', bow: true },
-      { dx: -0.035, dy: 0.794, gw: 19, gh: 16, box: '#ffffff', ribbon: '#c82b3a', bow: false },
-      { dx: 0.045, dy: 0.796, gw: 18, gh: 15, box: '#d94854', ribbon: '#fff3d1', bow: false },
-      { dx: 0.145, dy: 0.786, gw: 24, gh: 20, box: '#ffffff', ribbon: '#195c46', bow: true },
-      { dx: 0.245, dy: 0.78, gw: 17, gh: 15, box: '#e6b756', ribbon: '#9f1d2c', bow: false },
+      { dx: -0.26, dy: 0.85, gw: 22, gh: 19, box: '#195c46', ribbon: '#ffe8a8', bow: true },
+      { dx: -0.1, dy: 0.845, gw: 20, gh: 18, box: '#f6cf73', ribbon: '#b82534', bow: true },
+      { dx: 0.1, dy: 0.845, gw: 21, gh: 18, box: '#1e3f66', ribbon: '#ffe8a8', bow: true },
+      { dx: 0.26, dy: 0.85, gw: 22, gh: 19, box: '#b31f2e', ribbon: '#ffe8a8', bow: true },
+      { dx: -0.18, dy: 0.888, gw: 24, gh: 20, box: '#c82b3a', ribbon: '#ffe8a8', bow: true },
+      { dx: -0.04, dy: 0.895, gw: 19, gh: 16, box: '#ffffff', ribbon: '#c82b3a', bow: false },
+      { dx: 0.055, dy: 0.896, gw: 18, gh: 15, box: '#d94854', ribbon: '#fff3d1', bow: false },
+      { dx: 0.175, dy: 0.888, gw: 24, gh: 20, box: '#ffffff', ribbon: '#195c46', bow: true },
+      { dx: 0.305, dy: 0.885, gw: 17, gh: 15, box: '#e6b756', ribbon: '#9f1d2c', bow: false },
     ];
+
     gifts.forEach((g) => {
       const gx = cx + w * g.dx - g.gw / 2;
       const gy = h * g.dy - g.gh / 2;
 
-      // Subtle drop shadow on podium
-      ctx.fillStyle = 'rgba(18, 28, 45, 0.22)';
+      ctx.fillStyle = 'rgba(18, 28, 45, 0.28)';
       ctx.beginPath();
       ctx.roundRect(gx + 1, gy + 2, g.gw, g.gh, 3);
       ctx.fill();
 
-      // Gift body
       ctx.fillStyle = g.box;
       ctx.beginPath();
       ctx.roundRect(gx, gy, g.gw, g.gh, 3);
       ctx.fill();
 
-      // Crisp gift box lid edge
       ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.fillRect(gx - 0.5, gy, g.gw + 1, Math.max(3, g.gh * 0.22));
 
-      // Vertical & horizontal satin ribbons
       ctx.fillStyle = g.ribbon;
       ctx.fillRect(gx + g.gw * 0.42, gy, g.gw * 0.16, g.gh);
       ctx.fillRect(gx, gy + g.gh * 0.42, g.gw, g.gh * 0.16);
@@ -458,86 +342,19 @@ export class TreeRenderer {
     });
   }
 
-  private renderInnerSnow(
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    timeSec: number,
-    dt: number,
-  ): void {
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const floorY = h * 0.84;
-
-    for (let i = 0; i < this.innerSnow.length; i++) {
-      const f = this.innerSnow[i];
-      if (!this.reducedMotion) {
-        if (f.settled) {
-          // Wait until next shake or slowly recirculate a few gentle flakes
-          if (Math.random() < 0.004) {
-            f.settled = false;
-            f.y = h * 0.06;
-            f.x = w * (0.2 + Math.random() * 0.6);
-            f.vx = (Math.random() - 0.5) * 14;
-            f.vy = 16 + Math.random() * 14;
-          }
-        } else {
-          // Vortex drag during swirl + gentle gravity settling
-          if (this.swirlEnergy > 0.08) {
-            const dx = f.x - cx;
-            const dy = f.y - cy;
-            const dist = Math.max(18, Math.hypot(dx, dy));
-            f.vx += (-dy / dist) * 130 * this.swirlEnergy * dt;
-            f.vy += (dx / dist) * 45 * this.swirlEnergy * dt;
-          }
-
-          // Buoyant water-globe gravity + drag
-          f.vy += 26 * dt;
-          f.vx *= 0.985;
-          f.vy = Math.min(f.vy, 38 + this.swirlEnergy * 60);
-
-          f.x += (f.vx + Math.sin(timeSec * 1.8 + f.phase) * 9) * dt;
-          f.y += f.vy * dt;
-
-          // Keep inside dome sphere gently
-          const distFromCenter = Math.hypot(f.x - cx, f.y - cy);
-          const maxR = w * 0.46;
-          if (distFromCenter > maxR) {
-            const nx = (f.x - cx) / distFromCenter;
-            const ny = (f.y - cy) / distFromCenter;
-            f.x = cx + nx * maxR;
-            f.y = cy + ny * maxR;
-            f.vx *= -0.4;
-            if (ny < 0) f.vy = Math.abs(f.vy) * 0.3;
-          }
-
-          if (f.y >= floorY) {
-            f.y = floorY - Math.random() * 6;
-            f.settled = true;
-          }
-        }
-      }
-
-      ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
   private drawGarland(cx: number, apexY: number, baseY: number, w: number): void {
     const ctx = this.ctx;
     const span = baseY - apexY;
     const ribbons = [
-      { yStart: apexY + span * 0.16, yEnd: apexY + span * 0.24, hw: w * 0.13 },
-      { yStart: apexY + span * 0.34, yEnd: apexY + span * 0.44, hw: w * 0.21 },
-      { yStart: apexY + span * 0.54, yEnd: apexY + span * 0.66, hw: w * 0.28 },
-      { yStart: apexY + span * 0.73, yEnd: apexY + span * 0.85, hw: w * 0.33 },
+      { yStart: apexY + span * 0.16, yEnd: apexY + span * 0.24, hw: w * 0.15 },
+      { yStart: apexY + span * 0.34, yEnd: apexY + span * 0.44, hw: w * 0.24 },
+      { yStart: apexY + span * 0.54, yEnd: apexY + span * 0.66, hw: w * 0.33 },
+      { yStart: apexY + span * 0.73, yEnd: apexY + span * 0.85, hw: w * 0.39 },
     ];
 
     ctx.save();
-    ctx.strokeStyle = this.mode === 'aurora' ? 'rgba(170, 240, 225, 0.45)' : 'rgba(246, 207, 115, 0.48)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = this.mode === 'aurora' ? 'rgba(170, 240, 225, 0.48)' : 'rgba(246, 207, 115, 0.5)';
+    ctx.lineWidth = 2.2;
     ctx.setLineDash([4, 5]);
 
     ribbons.forEach((r) => {
@@ -554,7 +371,7 @@ export class TreeRenderer {
     const breath = this.reducedMotion ? 0 : Math.sin(timeSec * 2.2) * 0.08;
     const boost = this.starBoost;
 
-    const auraR = 36 + boost * 36;
+    const auraR = 38 + boost * 36;
     const aura = ctx.createRadialGradient(x, y, 2, x, y, auraR);
     aura.addColorStop(0, `rgba(255, 244, 195, ${0.85 + boost * 0.15})`);
     aura.addColorStop(0.35, `rgba(246, 207, 115, ${0.38 + boost * 0.3})`);
@@ -564,7 +381,7 @@ export class TreeRenderer {
     ctx.arc(x, y, auraR, 0, Math.PI * 2);
     ctx.fill();
 
-    const outerR = (15.5 + boost * 4.5) * (1 + breath);
+    const outerR = (16 + boost * 4.5) * (1 + breath);
     const innerR = outerR * 0.44;
     ctx.save();
     ctx.translate(x, y);
