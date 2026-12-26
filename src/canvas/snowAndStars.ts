@@ -332,7 +332,7 @@ export class SkyEffectsCanvas {
       { xRatio: 0.035, yOffset: -8, height: 86, hasLights: true },
       { xRatio: 0.1, yOffset: -16, height: 62, hasLights: false },
       { xRatio: 0.24, yOffset: -10, height: 106, hasLights: true },
-      { xRatio: 0.76, yOffset: -8, height: 106, hasLights: true },
+      { xRatio: 0.745, yOffset: -8, height: 106, hasLights: true },
       { xRatio: 0.88, yOffset: -14, height: 74, hasLights: false },
       { xRatio: 0.96, yOffset: -8, height: 92, hasLights: true },
     ];
@@ -349,16 +349,17 @@ export class SkyEffectsCanvas {
       this.coupleAnchors = [
         { id: 'childhood', x: w * 0.09, y: h * 0.74, width: 44, height: 44 },
         { id: 'youth', x: w * 0.13, y: h * 0.84, width: 48, height: 50 },
-        { id: 'middle', x: w * 0.87, y: h * 0.84, width: 48, height: 50 },
+        { id: 'middle', x: w * 0.84, y: h * 0.84, width: 48, height: 50 },
         { id: 'elder', x: w * 0.91, y: h * 0.74, width: 50, height: 46 },
       ];
     } else {
       // Positioned cleanly outdoors on the snow wings left & right of the Manor House
+      // Right wing couples frame the winding glacier river cleanly without stepping in it
       this.coupleAnchors = [
         { id: 'childhood', x: w * 0.085, y: h * 0.86, width: 58, height: 58 },
         { id: 'youth', x: w * 0.215, y: h * 0.865, width: 64, height: 68 },
-        { id: 'middle', x: w * 0.785, y: h * 0.865, width: 66, height: 68 },
-        { id: 'elder', x: w * 0.905, y: h * 0.862, width: 72, height: 62 },
+        { id: 'middle', x: w * 0.778, y: h * 0.865, width: 66, height: 68 },
+        { id: 'elder', x: w * 0.922, y: h * 0.868, width: 72, height: 62 },
       ];
     }
 
@@ -508,13 +509,12 @@ export class SkyEffectsCanvas {
     this.drawMountains(ctx);
     ctx.restore();
 
-    // 4. Foreground Landscape Layer: Raised Snow Valley (house sits right ON it!), Props & 4 Outdoor Couples
+    // 4. Foreground Landscape Layer: Raised Snow Valley (house sits right ON it!), Glacier, Props & 4 Outdoor Couples
     ctx.save();
     ctx.translate(fgPx, fgPy);
     this.drawSnowValleyAndProps(ctx, timeSec);
-    this.drawFrozenPond(ctx, timeSec);
     this.drawCampfireAt(ctx, timeSec, this.width * 0.255, this.height * 0.875, 1.0, false);
-    this.drawCampfireAt(ctx, timeSec, this.width * 0.745, this.height * 0.872, 0.92, true);
+    this.drawCampfireAt(ctx, timeSec, this.width * 0.735, this.height * 0.872, 0.92, true);
     this.drawSnowLanterns(ctx, timeSec);
     this.drawWinterDog(ctx, timeSec);
     this.drawSnowmen(ctx);
@@ -932,65 +932,256 @@ export class SkyEffectsCanvas {
     const h = this.height;
     const baseLine = h * 0.77;
 
-    const farPeaks = [
-      { x: -0.05, y: 0.71 },
-      { x: 0.1, y: 0.58 },
-      { x: 0.22, y: 0.68 },
-      { x: 0.35, y: 0.62 },
-      { x: 0.5, y: 0.7 },
-      { x: 0.66, y: 0.61 },
-      { x: 0.8, y: 0.69 },
-      { x: 0.91, y: 0.57 },
-      { x: 1.05, y: 0.71 },
+    // 1. Distant alpine ridge (deeper twilight silhouette, taller outer flanks ~43-48%)
+    const distantRidge = [
+      { x: -0.06, y: 0.6 },
+      { x: 0.06, y: 0.45 },
+      { x: 0.16, y: 0.54 },
+      { x: 0.29, y: 0.47 },
+      { x: 0.42, y: 0.58 },
+      { x: 0.56, y: 0.57 },
+      { x: 0.7, y: 0.46 },
+      { x: 0.83, y: 0.52 },
+      { x: 0.95, y: 0.43 },
+      { x: 1.06, y: 0.59 },
     ];
 
-    ctx.fillStyle = '#182b44';
+    ctx.fillStyle = '#12243b';
     ctx.beginPath();
-    ctx.moveTo(-36, baseLine);
-    farPeaks.forEach((p) => ctx.lineTo(p.x * w, p.y * h));
-    ctx.lineTo(w + 36, baseLine);
+    ctx.moveTo(-40, baseLine);
+    distantRidge.forEach((p) => ctx.lineTo(p.x * w, p.y * h));
+    ctx.lineTo(w + 40, baseLine);
     ctx.closePath();
     ctx.fill();
 
-    const peakIndices = [1, 3, 5, 7];
-    peakIndices.forEach((idx) => {
-      const prev = farPeaks[idx - 1];
-      const peak = farPeaks[idx];
-      const next = farPeaks[idx + 1];
+    // Faint moonlight mist on distant peaks
+    [1, 3, 6, 8].forEach((idx) => {
+      const prev = distantRidge[idx - 1];
+      const peak = distantRidge[idx];
+      const next = distantRidge[idx + 1];
       const px = peak.x * w;
       const py = peak.y * h;
-      const leftX = px + (prev.x * w - px) * 0.38;
-      const leftY = py + (prev.y * h - py) * 0.38;
-      const rightX = px + (next.x * w - px) * 0.38;
-      const rightY = py + (next.y * h - py) * 0.38;
+      const rightX = px + (next.x * w - px) * 0.34;
+      const rightY = py + (next.y * h - py) * 0.34;
+      const leftX = px + (prev.x * w - px) * 0.3;
+      const leftY = py + (prev.y * h - py) * 0.3;
 
-      ctx.fillStyle = 'rgba(228, 238, 252, 0.64)';
+      ctx.fillStyle = 'rgba(182, 206, 238, 0.24)';
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(rightX, rightY);
-      ctx.lineTo(px + 4, py + (rightY - py) * 0.72);
+      ctx.lineTo(px + 2, py + (rightY - py) * 0.75);
       ctx.closePath();
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(130, 165, 210, 0.36)';
+      ctx.fillStyle = 'rgba(92, 126, 174, 0.16)';
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(leftX, leftY);
-      ctx.lineTo(px + 4, py + (rightY - py) * 0.72);
+      ctx.lineTo(px + 2, py + (rightY - py) * 0.75);
       ctx.closePath();
       ctx.fill();
     });
 
-    ctx.fillStyle = '#162c44';
+    // 2. Main snow-capped alpine range (~40–45% high on wings, open saddle behind manor)
+    const mainPeaks = [
+      { x: -0.05, y: 0.65 },
+      { x: 0.1, y: 0.41 },
+      { x: 0.22, y: 0.52 },
+      { x: 0.34, y: 0.49 },
+      { x: 0.49, y: 0.62 },
+      { x: 0.64, y: 0.54 },
+      { x: 0.76, y: 0.45 },
+      { x: 0.82, y: 0.54 },
+      { x: 0.91, y: 0.4 },
+      { x: 1.05, y: 0.63 },
+    ];
+
+    ctx.fillStyle = '#192e4a';
     ctx.beginPath();
-    ctx.moveTo(-36, baseLine);
-    ctx.lineTo(-36, h * 0.69);
-    ctx.quadraticCurveTo(w * 0.2, h * 0.72, w * 0.38, h * 0.75);
-    ctx.lineTo(w * 0.62, h * 0.75);
-    ctx.quadraticCurveTo(w * 0.82, h * 0.71, w + 36, h * 0.68);
-    ctx.lineTo(w + 36, baseLine);
+    ctx.moveTo(-40, baseLine);
+    mainPeaks.forEach((p) => ctx.lineTo(p.x * w, p.y * h));
+    ctx.lineTo(w + 40, baseLine);
     ctx.closePath();
     ctx.fill();
+
+    // Sculpted snow facets (lit vs shaded slopes)
+    [1, 3, 6, 8].forEach((idx) => {
+      const prev = mainPeaks[idx - 1];
+      const peak = mainPeaks[idx];
+      const next = mainPeaks[idx + 1];
+      const px = peak.x * w;
+      const py = peak.y * h;
+      const leftX = px + (prev.x * w - px) * 0.42;
+      const leftY = py + (prev.y * h - py) * 0.42;
+      const rightX = px + (next.x * w - px) * 0.44;
+      const rightY = py + (next.y * h - py) * 0.44;
+
+      ctx.fillStyle = 'rgba(232, 242, 255, 0.7)';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(rightX, rightY);
+      ctx.lineTo(px + 6, py + (rightY - py) * 0.68);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(118, 158, 210, 0.34)';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(leftX, leftY);
+      ctx.lineTo(px + 6, py + (rightY - py) * 0.68);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 3. Soft foothill shelf behind village cottages
+    ctx.fillStyle = '#152941';
+    ctx.beginPath();
+    ctx.moveTo(-40, baseLine);
+    ctx.lineTo(-40, h * 0.66);
+    ctx.quadraticCurveTo(w * 0.22, h * 0.7, w * 0.39, h * 0.735);
+    ctx.lineTo(w * 0.62, h * 0.735);
+    ctx.quadraticCurveTo(w * 0.76, h * 0.7, w + 40, h * 0.66);
+    ctx.lineTo(w + 40, baseLine);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  private getVillageCottages(): Array<{ x: number; y: number; scale: number; warmShift: number }> {
+    const w = this.width;
+    const h = this.height;
+    const horizonY = h * 0.73;
+
+    const specs = [
+      { xRatio: 0.055, yOffset: -2, scale: 0.92, warmShift: 0.1, wideOnly: false },
+      { xRatio: 0.145, yOffset: -6, scale: 0.78, warmShift: 0.6, wideOnly: false },
+      { xRatio: 0.215, yOffset: -1, scale: 0.84, warmShift: 1.2, wideOnly: true },
+      { xRatio: 0.742, yOffset: -2, scale: 0.82, warmShift: 1.9, wideOnly: true },
+      { xRatio: 0.872, yOffset: -6, scale: 0.9, warmShift: 2.5, wideOnly: false },
+      { xRatio: 0.948, yOffset: -1, scale: 0.78, warmShift: 3.1, wideOnly: false },
+    ];
+
+    return specs
+      .filter((c) => {
+        if (w < 540 && (c.xRatio > 0.08 && c.xRatio < 0.92)) return false;
+        if (w < 1120 && c.wideOnly) return false;
+        return true;
+      })
+      .map((c) => ({
+        x: w * c.xRatio,
+        y: horizonY + 11 + c.yOffset,
+        scale: (w < 640 ? 0.72 : 1) * c.scale,
+        warmShift: c.warmShift,
+      }));
+  }
+
+  private drawVillageCottages(ctx: CanvasRenderingContext2D, timeSec: number): void {
+    const cottages = this.getVillageCottages();
+    const glowFactor = 0.65 + this.auroraNight * 0.65;
+
+    cottages.forEach((c) => {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(c.scale, c.scale);
+
+      // Gentle rising chimney smoke puffs
+      if (!this.reducedMotion) {
+        for (let i = 0; i < 3; i++) {
+          const p = (timeSec * 0.28 + i * 0.33 + c.warmShift * 0.2) % 1;
+          const sx = 8 + Math.sin(timeSec * 1.4 + i + c.warmShift) * (3 + p * 5) + p * 8;
+          const sy = -31 - p * 22;
+          ctx.fillStyle = `rgba(222, 234, 250, ${(1 - p) * 0.32})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.2 + p * 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Chimney
+      ctx.fillStyle = '#3c2a26';
+      ctx.fillRect(6, -30, 5, 11);
+      ctx.fillStyle = '#eef5ff';
+      ctx.fillRect(5, -31, 7, 2.4);
+
+      // Soft warm ground halo under cottage windows
+      const pool = ctx.createRadialGradient(0, -6, 2, 0, -6, 36);
+      pool.addColorStop(0, `rgba(255, 198, 92, ${0.22 * glowFactor})`);
+      pool.addColorStop(1, 'rgba(255, 198, 92, 0)');
+      ctx.fillStyle = pool;
+      ctx.beginPath();
+      ctx.arc(0, -6, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Timber cabin body
+      ctx.fillStyle = '#332421';
+      ctx.fillRect(-16, -18, 32, 18);
+
+      // Subtle side timber beam highlight
+      ctx.fillStyle = '#47332e';
+      ctx.fillRect(-16, -18, 32, 3);
+
+      // Gable triangle
+      ctx.fillStyle = '#2d201d';
+      ctx.beginPath();
+      ctx.moveTo(-17, -18);
+      ctx.lineTo(0, -31);
+      ctx.lineTo(17, -18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pitched snow-blanketed roof
+      ctx.strokeStyle = '#6b2329';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-19.5, -17);
+      ctx.lineTo(0, -32.5);
+      ctx.lineTo(19.5, -17);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f2f7ff';
+      ctx.lineWidth = 3.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-20, -18.5);
+      ctx.lineTo(0, -34);
+      ctx.lineTo(20, -18.5);
+      ctx.stroke();
+
+      // Warm glowing windows & tiny door
+      const winAlpha = Math.min(1, 0.78 + this.auroraNight * 0.22);
+      ctx.fillStyle = `rgba(255, 212, 114, ${winAlpha})`;
+      ctx.fillRect(-12, -13, 6.5, 6.5);
+      ctx.fillRect(5.5, -13, 6.5, 6.5);
+      ctx.beginPath();
+      ctx.roundRect(-3, -10.5, 6, 10.5, [3, 3, 0, 0]);
+      ctx.fillStyle = '#5c3422';
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 220, 128, ${winAlpha})`;
+      ctx.fillRect(-1.4, -8.5, 2.8, 3);
+
+      // Window mullions
+      ctx.strokeStyle = '#332421';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-8.75, -13);
+      ctx.lineTo(-8.75, -6.5);
+      ctx.moveTo(-12, -9.75);
+      ctx.lineTo(-5.5, -9.75);
+      ctx.moveTo(8.75, -13);
+      ctx.lineTo(8.75, -6.5);
+      ctx.moveTo(5.5, -9.75);
+      ctx.lineTo(12, -9.75);
+      ctx.stroke();
+
+      // Tiny front snow drift at foundation
+      ctx.fillStyle = 'rgba(226, 238, 252, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.5, 19, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    });
   }
 
   private drawSnowValleyAndProps(ctx: CanvasRenderingContext2D, timeSec: number): void {
@@ -999,7 +1190,9 @@ export class SkyEffectsCanvas {
     // Raised snow meadow plane so the Manor House & Corner Tree rest firmly ON the snow
     const horizonY = h * 0.73;
 
-    // 1. Pine trees flanking the manor house
+    // 1. Cozy foothill cottages & pine trees nestled along the mountain base
+    this.drawVillageCottages(ctx, timeSec);
+
     const treeScale = w < 560 ? 0.62 : 1;
     this.extraTrees.forEach((t, idx) => {
       if (w < 540 && t.xRatio > 0.14 && t.xRatio < 0.86) return;
@@ -1089,7 +1282,7 @@ export class SkyEffectsCanvas {
       this.drawDecorativeSleigh(ctx, w * 0.145, h * 0.825);
       this.drawOversizedGift(ctx, w * 0.255, h * 0.815, 34, 42, '#16382c', '#d4a64a');
       this.drawStripedBauble(ctx, w * 0.292, h * 0.865, 16);
-      this.drawOversizedGift(ctx, w * 0.745, h * 0.815, 38, 48, '#16382c', '#d4a64a');
+      this.drawOversizedGift(ctx, w * 0.735, h * 0.815, 38, 48, '#16382c', '#d4a64a');
     }
   }
 
@@ -1194,39 +1387,6 @@ export class SkyEffectsCanvas {
     ctx.fillRect(bx - 4, by - r - 3, 8, 4);
   }
 
-  private drawFrozenPond(ctx: CanvasRenderingContext2D, timeSec: number): void {
-    const w = this.width;
-    const h = this.height;
-    if (w < 640) return;
-
-    const px = w * 0.885;
-    const py = h * 0.895;
-
-    ctx.save();
-    ctx.translate(px, py);
-
-    const iceGrad = ctx.createRadialGradient(-8, -2, 4, 0, 0, 44);
-    iceGrad.addColorStop(0, 'rgba(200, 234, 255, 0.88)');
-    iceGrad.addColorStop(0.7, 'rgba(155, 204, 240, 0.78)');
-    iceGrad.addColorStop(1, 'rgba(225, 242, 255, 0.4)');
-    ctx.fillStyle = iceGrad;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 42, 11, -0.06, 0, Math.PI * 2);
-    ctx.fill();
-
-    const glint = this.reducedMotion ? 0.5 : 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(timeSec * 2.1));
-    ctx.strokeStyle = `rgba(255, 255, 255, ${glint})`;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-22, -2);
-    ctx.lineTo(14, -4);
-    ctx.moveTo(-10, 3);
-    ctx.lineTo(22, 1);
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
   private drawCampfireAt(
     ctx: CanvasRenderingContext2D,
     timeSec: number,
@@ -1314,8 +1474,8 @@ export class SkyEffectsCanvas {
     }
     return [
       { x: w * 0.055, y: h * 0.855 },
-      { x: w * 0.825, y: h * 0.865 },
-      { x: w * 0.948, y: h * 0.855 },
+      { x: w * 0.808, y: h * 0.858 },
+      { x: w * 0.96, y: h * 0.858 },
     ];
   }
 
@@ -1394,8 +1554,13 @@ export class SkyEffectsCanvas {
       const flickerL = this.reducedMotion ? 1 : 0.9 + 0.12 * Math.sin(timeSec * 9.5);
       const flickerR = this.reducedMotion ? 1 : 0.9 + 0.12 * Math.sin(timeSec * 9.5 + 3);
       punchLight(w * 0.255, h * 0.875, 118 * flickerL, 0.96);
-      punchLight(w * 0.745, h * 0.872, 108 * flickerR, 0.96);
+      punchLight(w * 0.735, h * 0.872, 108 * flickerR, 0.96);
     }
+
+    // Soft glow around foothill cottages when Aurora Night is active
+    this.getVillageCottages().forEach((c) => {
+      punchLight(c.x, c.y - 10 * c.scale, 56 * c.scale, 0.78);
+    });
 
     this.getLanternPositions().forEach((pos) => {
       punchLight(pos.x, pos.y - 8, 72, 0.88);
@@ -1418,7 +1583,10 @@ export class SkyEffectsCanvas {
         ctx.fill();
       };
       addWarmPool(w * 0.255, h * 0.875, 96, 0.22);
-      addWarmPool(w * 0.745, h * 0.872, 88, 0.2);
+      addWarmPool(w * 0.735, h * 0.872, 88, 0.2);
+      this.getVillageCottages().forEach((c) =>
+        addWarmPool(c.x, c.y - 6 * c.scale, 42 * c.scale, 0.16),
+      );
       this.getLanternPositions().forEach((pos) => addWarmPool(pos.x, pos.y - 6, 52, 0.16));
     }
   }
@@ -1529,15 +1697,15 @@ export class SkyEffectsCanvas {
 
     this.drawSnowmanUnit(
       ctx,
-      isNarrow ? w * 0.86 : w * 0.865,
-      h * 0.848,
-      isNarrow ? 0.78 : 1.08,
+      isNarrow ? w * 0.88 : w * 0.885,
+      h * 0.838,
+      isNarrow ? 0.78 : 1.04,
       '#196b4d',
       true,
     );
 
     if (!isNarrow) {
-      this.drawSnowmanUnit(ctx, w * 0.955, h * 0.852, 0.68, '#d94854', false);
+      this.drawSnowmanUnit(ctx, w * 0.965, h * 0.844, 0.68, '#d94854', false);
     }
   }
 
