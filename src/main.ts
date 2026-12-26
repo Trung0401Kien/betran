@@ -159,14 +159,16 @@ function bootstrap(): void {
     skyEffects.spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 42);
   });
 
-  // 8. Star, Gift Box & Light Mode Celebration Controls
+  // 8. Star, Gift Box, Light Mode & Aurora Stargazing Toggle
   const lightModeBtn = document.getElementById('light-mode-btn') as HTMLButtonElement;
   const lightModeLabel = document.getElementById('light-mode-label')!;
   const celebrateBtn = document.getElementById('celebrate-btn') as HTMLButtonElement;
+  const celebrateIcon = document.getElementById('celebrate-icon')!;
+  const celebrateLabel = document.getElementById('celebrate-label')!;
   const starBtn = document.getElementById('tree-star-btn') as HTMLButtonElement;
   const giftBurstBtn = document.getElementById('gift-burst-btn') as HTMLButtonElement;
 
-  const triggerCelebration = (originX?: number, originY?: number) => {
+  const triggerFireworks = (originX?: number, originY?: number) => {
     treeRenderer.triggerStarPulse();
     treeRenderer.shakeSnow(0.95);
     musicBox.playCelebrationArpeggio();
@@ -181,17 +183,34 @@ function bootstrap(): void {
   });
 
   celebrateBtn.addEventListener('click', () => {
-    triggerCelebration();
+    const isAuroraNight = skyEffects.toggleAuroraNight();
+    celebrateBtn.setAttribute('aria-pressed', String(isAuroraNight));
+    celebrateIcon.textContent = isAuroraNight ? '✨' : '🌌';
+    celebrateLabel.textContent = isAuroraNight ? 'Thắp sáng Noel' : 'Ngắm cực quang';
+    celebrateBtn.dataset.tooltip = isAuroraNight
+      ? 'Bật sáng lại cả phố tuyết Giáng Sinh ✨'
+      : 'Tắt bớt đèn phố để ngắm cực quang & ánh lửa ấm nè 🌌';
+
+    // Subtle blur(2px) crossfade on state switch per emil-design-eng
+    celebrateLabel.animate(
+      [
+        { opacity: 0.65, filter: 'blur(2px)' },
+        { opacity: 1, filter: 'blur(0px)' },
+      ],
+      { duration: 200, easing: 'ease' },
+    );
+
+    musicBox.playChime(isAuroraNight ? 1046.5 : 1318.5);
   });
 
   starBtn.addEventListener('click', () => {
     const starPos = treeRenderer.getStarViewportPosition();
-    triggerCelebration(starPos.x, starPos.y);
+    triggerFireworks(starPos.x, starPos.y);
   });
 
   giftBurstBtn.addEventListener('click', () => {
     const rect = giftBurstBtn.getBoundingClientRect();
-    triggerCelebration(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    triggerFireworks(rect.left + rect.width / 2, rect.top + rect.height / 2);
   });
 }
 

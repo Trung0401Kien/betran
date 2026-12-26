@@ -809,6 +809,13 @@
   color: var(--gold-bright);
 }
 
+.dock-btn-primary[aria-pressed='true'] {
+  background: linear-gradient(135deg, rgba(20, 74, 70, 0.94), rgba(28, 48, 82, 0.94));
+  border-color: rgba(126, 249, 200, 0.68);
+  color: #b7ffea;
+  box-shadow: 0 0 22px rgba(72, 235, 178, 0.28);
+}
+
 .dock-btn-icon {
   min-width: 38px;
   justify-content: center;
