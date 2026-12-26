@@ -104,22 +104,22 @@ export const SITE_CONTENT: SiteContent = {
     {
       id: 'childhood',
       eraLabel: 'Tuổi thơ',
-      story: 'Hồi nhỏ xíu còn ngại ngùng nắm tay nhau giữa trời tuyết rơi 🧣',
+      story: 'Tuyết đẹp quá',
     },
     {
       id: 'youth',
       eraLabel: 'Tuổi trẻ',
-      story: 'Thanh xuân hẹn hò dưới đèn Noel — nhìn bé Trân cười là ấm hết mùa đông ✨',
+      story: 'Tuyết lạnh quá✨',
     },
     {
       id: 'middle',
       eraLabel: 'Trung niên',
-      story: 'Đi qua bao mùa bận rộn, vẫn khoác vai nhau dạo phố tuyết thật chậm 💛',
+      story: 'Lại một mùa đông nữa',
     },
     {
       id: 'elder',
       eraLabel: 'Về già',
-      story: 'Chỉ mong thật lâu sau này, vẫn có thể ngồi cạnh nhau bình yên dưới ánh đèn như vầy ♥',
+      story: 'Mùa đông năm nay lạnh nhỉ♥',
     },
   ],
   letter: {
@@ -127,7 +127,7 @@ export const SITE_CONTENT: SiteContent = {
     heading: 'Gửi bé Miu,',
     paragraphs: [
       'Giáng sinh an lành!!! Noel đầu tiên mà hai đứa vẫn chưa đón chung được, nên ngoài cái vòng tay với bé gấu anh mua thêm vào bộ sưu tập gấu ở nhà của em, anh làm thêm quả cầu tuyết này gửi qua cho đủ bộ nheeee.',
-      'Anh biết mình hay giả bộ mạnh mẽ vậy thôi chứ dạo này dễ tụt mood, đụng chuyện chút là suy nghĩ rồi cảm xúc lại bùng lên. Có gì ấm ức hay mệt mỏi cứ nhắn hoặc đợi khi tụi mình gặp nhau rồi xả qua cho anh hết nha, đừng giữ trong lòng rồi tự làm mình buồn thêm nha iu.',
+      'Anh biết mình hay giả bộ mạnh mẽ z chứ dạo này dễ tụt mood, suy nghĩ nhiều ròi cảm xúc lại bùng lên. Có gì ấm ức hay mệt mỏi cứ nhắn hoặc đợi khi tụi mình gặp nhau rồi xả qua cho anh hết nha, đừng giữ trong lòng rồi tự làm mình buồn thêm nha iu.',
       'Cảm ơn em vì tháng đầu tiên vừa qua tự dưng làm mấy ngày bình thường của anh vui hơn. Mong là mọi chuyện khó chịu dạo này sớm dịu xuống để em thấy nhẹ đầu hơn chút.',
       'Mùa đông cũng sắp hết òi nhưng trời vẫn còn lạnh lắm, nhớ mặc cho ấm vô rồi giữ gìn sức khỏe đó bé Miu, để sức còn gặp anh nha bé. Quà đến trước - anh đến sau!',
     ],

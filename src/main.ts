@@ -29,7 +29,7 @@ function bootstrap(): void {
 
   // 2. Emil-style instant-subsequent cute tooltips
   const tooltipEl = document.getElementById('cute-tooltip')!;
-  const tooltips = new CuteTooltipManager(tooltipEl);
+  new CuteTooltipManager(tooltipEl);
 
   // 3. Web Audio Music Box (0KB audio bundle)
   const musicToggleBtn = document.getElementById('music-toggle-btn') as HTMLButtonElement;
@@ -61,13 +61,44 @@ function bootstrap(): void {
     musicBox.nextTune();
   });
 
-  // 4. Canvas atmospheric snow/mountains/skiers/village/Santa/4-couples & inner-globe tree
+  // 4. Canvas atmospheric snow/mountains/village/Santa/4-couples & sequential story showcase
   const skyCanvas = document.getElementById('sky-canvas') as HTMLCanvasElement;
   const treeCanvas = document.getElementById('tree-canvas') as HTMLCanvasElement;
   const couplesLayer = document.getElementById('couples-layer')!;
 
+  const stageOrder: Array<CoupleAnchor['id']> = ['childhood', 'youth', 'middle', 'elder'];
+  let activeStageIdx = 0;
+  let stageTimerId: number | null = null;
+  let coupleHotspots: HTMLElement[] = [];
+
+  const applyActiveStage = () => {
+    const activeId = stageOrder[activeStageIdx];
+    coupleHotspots.forEach((el) => {
+      el.dataset.active = el.dataset.stage === activeId ? 'true' : 'false';
+    });
+  };
+
+  const resetStageCycle = () => {
+    if (stageTimerId !== null) {
+      window.clearInterval(stageTimerId);
+    }
+    stageTimerId = window.setInterval(() => {
+      if (document.hidden) return;
+      activeStageIdx = (activeStageIdx + 1) % stageOrder.length;
+      applyActiveStage();
+    }, 3000);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      resetStageCycle();
+    }
+  });
+
   const syncCouplesLayer = (anchors: CoupleAnchor[]) => {
     couplesLayer.innerHTML = '';
+    coupleHotspots = [];
+
     anchors.forEach((anchor) => {
       const stage = SITE_CONTENT.coupleStories.find((c) => c.id === anchor.id);
       if (!stage) return;
@@ -75,27 +106,51 @@ function bootstrap(): void {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'couple-hotspot';
+      btn.dataset.stage = stage.id;
       btn.style.left = `${anchor.x}px`;
       btn.style.top = `${anchor.y}px`;
       btn.style.width = `${anchor.width}px`;
       btn.style.height = `${anchor.height}px`;
       btn.setAttribute('aria-label', `${stage.eraLabel}: ${stage.story}`);
-      btn.dataset.tooltip = stage.story;
+
+      const bubble = document.createElement('span');
+      bubble.className = 'couple-story-bubble';
+      bubble.textContent = stage.story;
+      btn.appendChild(bubble);
 
       const tag = document.createElement('span');
       tag.className = 'couple-era-tag';
       tag.textContent = stage.eraLabel;
       btn.appendChild(tag);
 
-      btn.addEventListener('click', () => {
-        musicBox.playChime(1318.5);
-        skyEffects.spawnStardust(anchor.x, anchor.y - 20, 12);
-        tooltips.flashForElement(btn, stage.story);
+      const focusStage = (withEffects: boolean) => {
+        const idx = stageOrder.indexOf(stage.id);
+        if (idx !== -1) {
+          activeStageIdx = idx;
+          applyActiveStage();
+          resetStageCycle();
+        }
+        if (withEffects) {
+          musicBox.playChime(1318.5);
+          skyEffects.spawnStardust(anchor.x, anchor.y - 20, 12);
+        }
+      };
+
+      btn.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') {
+          focusStage(false);
+        }
       });
+      btn.addEventListener('click', () => focusStage(true));
 
       couplesLayer.appendChild(btn);
+      coupleHotspots.push(btn);
     });
+
+    applyActiveStage();
   };
+
+  resetStageCycle();
 
   const skyEffects = new SkyEffectsCanvas(
     skyCanvas,

@@ -595,6 +595,89 @@
   }
 }
 
+.couple-story-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(4px) scale(0.95);
+  transform-origin: bottom center;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: rgba(10, 23, 40, 0.9);
+  border: 1px solid rgba(255, 224, 148, 0.45);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.couple-story-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: rgba(10, 23, 40, 0.9);
+  border-right: 1px solid rgba(255, 224, 148, 0.45);
+  border-bottom: 1px solid rgba(255, 224, 148, 0.45);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.couple-hotspot[data-active='true'] .couple-story-bubble {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.couple-hotspot[data-active='true'] .couple-era-tag {
+  border-color: var(--border-gold-bright);
+  box-shadow: 0 0 12px rgba(246, 207, 115, 0.32);
+}
+
+@media (max-width: 639px) {
+  .couple-story-bubble {
+    font-size: 12.5px;
+    padding: 4px 9px;
+  }
+  .couple-hotspot[data-stage='childhood'] .couple-story-bubble {
+    left: 0;
+    transform: translateX(0) translateY(4px) scale(0.95);
+    transform-origin: bottom left;
+  }
+  .couple-hotspot[data-stage='childhood'][data-active='true'] .couple-story-bubble {
+    transform: translateX(0) translateY(0) scale(1);
+  }
+  .couple-hotspot[data-stage='childhood'] .couple-story-bubble::after {
+    left: 18px;
+  }
+  .couple-hotspot[data-stage='elder'] .couple-story-bubble {
+    left: auto;
+    right: 0;
+    transform: translateX(0) translateY(4px) scale(0.95);
+    transform-origin: bottom right;
+  }
+  .couple-hotspot[data-stage='elder'][data-active='true'] .couple-story-bubble {
+    transform: translateX(0) translateY(0) scale(1);
+  }
+  .couple-hotspot[data-stage='elder'] .couple-story-bubble::after {
+    left: auto;
+    right: 18px;
+    transform: translateX(50%) rotate(45deg);
+  }
+}
+
 .gift-burst-btn,
 .envelope-trigger {
   pointer-events: auto;
